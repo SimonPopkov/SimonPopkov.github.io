@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Семён Попков – BI-аналитик</title>
+<meta name="description" content="Семён Попков (Simon Popkov) – BI-аналитик. Кейсы с интерактивными дашбордами. BI Analyst portfolio with interactive dashboard case studies.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Manrope:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;background:#F6F7F9}
+body{-webkit-font-smoothing:antialiased}
+button{font-family:inherit}
+a:focus-visible,button:focus-visible{outline:2px solid #2F5BEA;outline-offset:2px}
+@media (max-width:640px){
+  h1{font-size:34px !important}
+  h2{font-size:24px !important}
+}
+
+</style>
+<script src="assets/app.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<noscript>Для просмотра сайта включите JavaScript. Please enable JavaScript to view this site.</noscript>
+<template id="tpl-Page">
+<div style="background: {{c.bg}}; color: {{c.text}}; font-family: Inter, system-ui, sans-serif; min-height: 100vh; width: 100%">
+<div data-import="Header" theme="{{theme}}" lang="{{lang}}" active="home" on-lang="{{setLang}}" hint-size="100%,81px"></div>
+<div style="max-width: 1120px; margin: 0 auto; padding: 0 32px; box-sizing: border-box">
+
+<section style="padding: 80px 0 64px; display: flex; flex-direction: column; gap: 24px">
+<div style="font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: {{c.accent}}">{{t.role}}</div>
+<h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-weight: 800; font-size: 56px; line-height: 1.08; letter-spacing: -0.025em; max-width: 860px">{{t.heroTitle}}</h1>
+<p style="margin: 0; font-size: 19px; line-height: 1.55; color: {{c.muted}}; max-width: 700px">{{t.heroSub}}</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px">
+<a href="case-tracking.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 10px; background: {{c.accent}}; color: {{c.onAccent}}; font-weight: 600; font-size: 15px; text-decoration: none">{{t.cta1}}</a>
+<a href="contact.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 10px; border: 1px solid {{c.border}}; background: {{c.surface}}; color: {{c.text}}; font-weight: 600; font-size: 15px; text-decoration: none">{{t.cta2}}</a>
+</div>
+<div style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}}; margin-top: 12px">{{t.skillsLabel}}</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<template data-for="stack" data-as="s">
+<span style="padding: 7px 14px; border-radius: 999px; font-size: 14px; font-weight: 500; border: 1px solid {{s.border}}; color: {{s.text}}">{{s.label}}</span>
+</template>
+</div>
+</section>
+
+<section style="padding: 24px 0 72px; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px">
+<h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 32px; letter-spacing: -0.015em">{{t.casesTitle}}</h2>
+<div style="font-size: 15px; color: {{c.muted}}">{{t.casesNote}}</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 16px">
+<template data-for="cases" data-as="item">
+<a href="{{item.href}}" style="display: flex; flex-direction: column; gap: 16px; padding: 28px; border-radius: 18px; background: {{item.surface}}; border: 1px solid {{item.border}}; color: {{item.text}}; text-decoration: none">
+<div style="display: flex; justify-content: space-between; gap: 12px; font-size: 13px; font-weight: 600; color: {{item.muted}}"><span>{{item.n}}</span><span>{{item.area}}</span></div>
+<div style="font-family: Manrope, Inter, sans-serif; font-size: 24px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em">{{item.title}}</div>
+<div style="font-size: 15px; line-height: 1.55; color: {{item.muted}}">{{item.problem}}</div>
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; border-top: 1px solid {{item.border}}; padding-top: 18px; margin-top: auto">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="font-family: Manrope, Inter, sans-serif; font-weight: 800; font-size: 32px; letter-spacing: -0.02em; color: {{item.accent}}">{{item.metric}}</div>
+<div style="font-size: 14px; color: {{item.muted}}">{{item.metricLabel}}</div>
+</div>
+<div style="font-size: 14px; font-weight: 600; color: {{item.accent}}; white-space: nowrap">{{item.more}}</div>
+</div>
+</a>
+</template>
+</div>
+</section>
+
+<section style="padding: 8px 0 72px; display: flex; flex-direction: column; gap: 28px">
+<h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 32px; letter-spacing: -0.015em">{{t.howTitle}}</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 16px">
+<template data-for="steps" data-as="s">
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 22px; border-radius: 16px; border: 1px solid {{s.border}}">
+<div style="width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; background: {{s.soft}}; color: {{s.accent}}">{{s.n}}</div>
+<div style="font-size: 17px; font-weight: 600">{{s.title}}</div>
+<div style="font-size: 14px; line-height: 1.55; color: {{s.muted}}">{{s.text}}</div>
+</div>
+</template>
+</div>
+</section>
+
+<section style="margin-bottom: 72px; padding: 36px 40px; border-radius: 20px; background: {{c.surface}}; border: 1px solid {{c.border}}; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 8px; max-width: 620px">
+<h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 26px; letter-spacing: -0.01em">{{t.moreTitle}}</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.55; color: {{c.muted}}">{{t.moreText}}</p>
+</div>
+<a href="dashboards.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 10px; border: 1px solid {{c.border}}; color: {{c.text}}; font-weight: 600; font-size: 15px; text-decoration: none">{{t.moreCta}}</a>
+</section>
+
+<footer style="padding: 24px 0 40px; border-top: 1px solid {{c.border}}; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 13px; color: {{c.muted}}">
+<span>{{t.footer}}</span><span>{{t.footNote}}</span>
+</footer>
+</div>
+</div>
+</template>
+<template id="tpl-Header">
+<div style="width: 100%; background: {{c.bg}}; color: {{c.text}}; font-family: Inter, system-ui, sans-serif; border-bottom: 1px solid {{c.border}}">
+<header style="max-width: 1120px; margin: 0 auto; padding: 20px 32px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="index.html" style="font-family: Manrope, Inter, sans-serif; font-weight: 800; font-size: 20px; letter-spacing: -0.01em; color: {{c.text}}; text-decoration: none">{{t.name}}</a>
+<nav aria-label="{{t.navLabel}}" style="display: flex; flex-wrap: wrap; align-items: center; gap: 22px; font-size: 15px">
+<a href="index.html" style="color: {{homeColor}}; font-weight: {{homeWeight}}; text-decoration: none">{{t.home}}</a>
+<a href="case-tracking.html" style="color: {{casesColor}}; font-weight: {{casesWeight}}; text-decoration: none">{{t.cases}}</a>
+<a href="dashboards.html" style="color: {{dashColor}}; font-weight: {{dashWeight}}; text-decoration: none">{{t.dash}}</a>
+<a href="contact.html" style="color: {{contactColor}}; font-weight: {{contactWeight}}; text-decoration: none">{{t.contact}}</a>
+<div style="display: flex; padding: 3px; border: 1px solid {{c.border}}; border-radius: 999px; background: {{c.surface}}">
+<button type="button" onClick="{{setRu}}" aria-pressed="{{ruPressed}}" style="border: 0; cursor: pointer; font: 600 13px Inter, sans-serif; padding: 8px 14px; min-height: 36px; border-radius: 999px; background: {{ruBg}}; color: {{ruFg}}">RU</button>
+<button type="button" onClick="{{setEn}}" aria-pressed="{{enPressed}}" style="border: 0; cursor: pointer; font: 600 13px Inter, sans-serif; padding: 8px 14px; min-height: 36px; border-radius: 999px; background: {{enBg}}; color: {{enFg}}">EN</button>
+</div>
+</nav>
+</header>
+</div>
+</template>
+<script>
+window.__pageMeta = { ru: 'Семён Попков – BI-аналитик', en: 'Simon Popkov – BI Analyst' };
+
+class HeaderComponent extends DCLogic {
+  renderVals() {
+    var themes = {
+      graphite: { bg: '#F6F7F9', surface: '#FFFFFF', border: '#E3E6EB', text: '#14171F', muted: '#565D6B', accent: '#2F5BEA', onAccent: '#FFFFFF' },
+      sage: { bg: '#F8F6F1', surface: '#FFFFFF', border: '#E6E1D6', text: '#1F1E1B', muted: '#5C5850', accent: '#1E6B52', onAccent: '#FFFFFF' },
+      night: { bg: '#0E1116', surface: '#161A21', border: '#272D38', text: '#E9ECF1', muted: '#9AA3B2', accent: '#7EA6FF', onAccent: '#0E1116' }
+    };
+    var c = themes[this.props.theme] || themes.graphite;
+    var lang = this.props.lang || 'ru';
+    var ru = lang === 'ru';
+    var t = ru
+      ? { name: 'Семён Попков', home: 'Главная', cases: 'Кейсы', dash: 'Дашборды', contact: 'Контакты', navLabel: 'Разделы сайта' }
+      : { name: 'Simon Popkov', home: 'Home', cases: 'Cases', dash: 'Dashboards', contact: 'Contact', navLabel: 'Site sections' };
+    var active = this.props.active || 'home';
+    var self = this;
+    var pick = function (l) { if (self.props.onLang) self.props.onLang(l); };
+    var seg = function (on) { return { bg: on ? c.accent : 'transparent', fg: on ? c.onAccent : c.muted }; };
+    var out = { c: c, t: t,
+      setRu: function () { pick('ru'); }, setEn: function () { pick('en'); },
+      ruBg: seg(ru).bg, ruFg: seg(ru).fg, enBg: seg(!ru).bg, enFg: seg(!ru).fg,
+      ruPressed: ru ? 'true' : 'false', enPressed: ru ? 'false' : 'true' };
+    ['home', 'cases', 'dash', 'contact'].forEach(function (k) {
+      out[k + 'Color'] = k === active ? c.text : c.muted;
+      out[k + 'Weight'] = k === active ? '600' : '400';
+    });
+    return out;
+  }
+}
+
+window.__components.Header = HeaderComponent;
+
+
+class PageComponent extends DCLogic {
+  constructor(props) { super(props); this.state = { lang: null }; }
+  renderVals() {
+    var themes = {
+      graphite: { bg: '#F6F7F9', surface: '#FFFFFF', border: '#E3E6EB', text: '#14171F', muted: '#565D6B', accent: '#2F5BEA', onAccent: '#FFFFFF', soft: '#E8EEFD' },
+      sage: { bg: '#F8F6F1', surface: '#FFFFFF', border: '#E6E1D6', text: '#1F1E1B', muted: '#5C5850', accent: '#1E6B52', onAccent: '#FFFFFF', soft: '#E3EFE9' },
+      night: { bg: '#0E1116', surface: '#161A21', border: '#272D38', text: '#E9ECF1', muted: '#9AA3B2', accent: '#7EA6FF', onAccent: '#0E1116', soft: '#1C2740' }
+    };
+    var theme = this.props.theme || 'graphite';
+    var c = themes[theme] || themes.graphite;
+    var lang = this.state.lang || this.props.lang || 'ru';
+    var T = {
+      ru: {
+        role: 'BI-аналитик · удалённо',
+        heroTitle: 'Дашборды, по которым команда принимает решения',
+        heroSub: 'Собираю требования, готовлю данные в SQL и строю BI-отчёты: от трек-страниц для клиентов до KPI сотрудников. Ниже представлены четыре кейса с интерактивными копиями дашбордов на демонстрационных данных.',
+        cta1: 'Смотреть кейсы', cta2: 'Связаться',
+        skillsLabel: 'Ключевые навыки', stack: ['SQL', 'Проектирование BI-дашбордов', 'Метрики и KPI', 'Сбор и анализ требований', 'Моделирование данных', 'Анализ бизнес-процессов', 'Excel'],
+        casesTitle: 'Кейсы', casesNote: 'Все дашборды доступны для интерактивного просмотра', more: 'Открыть →',
+        howTitle: 'Как я работаю',
+        steps: [
+          ['Требования', 'Выясняю, какую проблему должен решить отчёт и кто будет им пользоваться.'],
+          ['Данные', 'Объединяю источники и собираю датасеты на SQL.'],
+          ['Дашборд', 'Выбираю метрики и визуализации, настраиваю фильтры, нормы и подсветку.'],
+          ['Внедрение', 'Обучаю команду, собираю обратную связь и дорабатываю отчёт.']
+        ],
+        moreTitle: 'Ещё 6 дашбордов', moreText: 'Маркетинг, телефония, качество задач, HR, отпуска и снабжение. Для каждого отчёта приведён перечень метрик.', moreCta: 'Смотреть все',
+        footer: '© 2026 Семён Попков', footNote: 'Данные в дашбордах демонстрационные'
+      },
+      en: {
+        role: 'BI Analyst · remote',
+        heroTitle: 'Dashboards teams make decisions with',
+        heroSub: 'I gather requirements, prepare data in SQL and build BI reports: from client tracking pages to employee KPIs. Below are four case studies with interactive copies of the dashboards on demo data.',
+        cta1: 'See cases', cta2: 'Get in touch',
+        skillsLabel: 'Key skills', stack: ['SQL', 'BI dashboard design', 'Metrics and KPIs', 'Requirements gathering', 'Data modeling', 'Business process analysis', 'Excel'],
+        casesTitle: 'Cases', casesNote: 'All dashboards are available for interactive review', more: 'Open →',
+        howTitle: 'How I work',
+        steps: [
+          ['Requirements', 'I find out which problem the report has to solve and who will use it.'],
+          ['Data', 'I combine sources and build datasets in SQL.'],
+          ['Dashboard', 'I choose metrics and charts, set up filters, targets and highlighting.'],
+          ['Rollout', 'I train the team, collect feedback and refine the report.']
+        ],
+        moreTitle: '6 more dashboards', moreText: 'Marketing, telephony, task quality, HR, vacations and procurement, each with its list of metrics.', moreCta: 'See all',
+        footer: '© 2026 Simon Popkov', footNote: 'Dashboard data is for demonstration'
+      }
+    };
+    var CASES = {
+      ru: [
+        ['01', 'Логистика', 'Трек-страница заказа', 'Клиенты спрашивали менеджеров о местонахождении автомобиля.', '−65%', 'повторных обращений по статусу заказа', 'case-tracking.html'],
+        ['02', 'Операции', 'Время на стадиях против норм', 'Отсутствовали данные о том, на каком этапе задерживается обработка рекламаций.', '14 → 6', 'рабочих дней на обработку рекламации', 'case-stages.html'],
+        ['03', 'Продажи', 'Продажи и финансы', 'Данные о воронке, выручке и счетах находились в разных отчётах.', '≈6 ч', 'в неделю экономит руководитель отдела продаж', 'case-sales.html'],
+        ['04', 'Команда', 'Личный KPI сотрудника', 'Сотрудники узнавали о часах и уровне KPI только при расчёте заработной платы.', '52% → 94%', 'трудозатрат вносится до крайнего срока', 'case-kpi.html']
+      ],
+      en: [
+        ['01', 'Logistics', 'Order tracking page', 'Clients contacted managers to find out where their vehicle was.', '−65%', 'repeat order status requests', 'case-tracking.html'],
+        ['02', 'Operations', 'Time in stage against targets', 'There was no visibility into the stages where claim processing was delayed.', '14 → 6', 'working days to process a claim', 'case-stages.html'],
+        ['03', 'Sales', 'Sales and finance', 'Pipeline, revenue and invoice data were spread across separate reports.', '≈6 h', 'a week saved for the head of sales', 'case-sales.html'],
+        ['04', 'Team', 'Personal KPI page', 'Employees learned their hours and KPI level only at payroll.', '52% → 94%', 'of time logged by the deadline', 'case-kpi.html']
+      ]
+    };
+    var t = T[lang];
+    var self = this;
+    return {
+      c: c, t: t, theme: theme, lang: lang,
+      setLang: function (l) { self.setState({ lang: l }); },
+      stack: t.stack.map(function (s) { return { label: s, border: c.border, muted: c.muted, text: c.text }; }),
+      cases: CASES[lang].map(function (x) { return { n: x[0], area: x[1], title: x[2], problem: x[3], metric: x[4], metricLabel: x[5], href: x[6], more: t.more, surface: c.surface, border: c.border, text: c.text, muted: c.muted, accent: c.accent }; }),
+      steps: t.steps.map(function (s, i) { return { n: i + 1, title: s[0], text: s[1], border: c.border, muted: c.muted, soft: c.soft, accent: c.accent }; })
+    };
+  }
+}
+
+window.__components.Page = PageComponent;
+
+</script>
+</body>
+</html>

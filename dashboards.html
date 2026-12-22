@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ещё дашборды – Семён Попков</title>
+<meta name="description" content="Семён Попков (Simon Popkov) – BI-аналитик. Кейсы с интерактивными дашбордами. BI Analyst portfolio with interactive dashboard case studies.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Manrope:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;background:#F6F7F9}
+body{-webkit-font-smoothing:antialiased}
+button{font-family:inherit}
+a:focus-visible,button:focus-visible{outline:2px solid #2F5BEA;outline-offset:2px}
+@media (max-width:640px){
+  h1{font-size:34px !important}
+  h2{font-size:24px !important}
+}
+.mt{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px;line-height:1.5}
+.mt th,.mt td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid rgba(128,128,128,.22)}
+.mt thead th{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;opacity:.7}
+.mt tbody tr:last-child td,.mt tbody tr:last-child th{border-bottom:0}
+.dt{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:13px;font-variant-numeric:tabular-nums}
+.dt th,.dt td{padding:9px 10px;border-bottom:1px solid rgba(128,128,128,.22);text-align:left;vertical-align:middle}
+.dt thead th{font-size:12px;font-weight:600;opacity:.75}
+.dt tbody tr:last-child th,.dt tbody tr:last-child td{border-bottom:0}
+.dt tfoot th,.dt tfoot td{border-bottom:0;border-top:2px solid rgba(128,128,128,.35);font-weight:700}
+.num{text-align:right !important}
+</style>
+<script src="assets/app.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<noscript>Для просмотра сайта включите JavaScript. Please enable JavaScript to view this site.</noscript>
+<template id="tpl-Page">
+<div style="background: {{c.bg}}; color: {{c.text}}; font-family: Inter, system-ui, sans-serif; min-height: 100vh; width: 100%">
+<div data-import="Header" theme="{{theme}}" lang="{{lang}}" active="dash" on-lang="{{setLang}}" hint-size="100%,81px"></div>
+<div style="max-width: 1120px; margin: 0 auto; padding: 0 32px; box-sizing: border-box">
+
+<section style="padding: 56px 0 36px; display: flex; flex-direction: column; gap: 16px">
+<h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-weight: 800; font-size: 48px; line-height: 1.1; letter-spacing: -0.025em">{{t.title}}</h1>
+<p style="margin: 0; font-size: 18px; line-height: 1.55; color: {{c.muted}}; max-width: 720px">{{t.lede}}</p>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 20px">
+<nav aria-label="{{t.listLabel}}" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)); gap: 8px">
+<template data-for="items" data-as="it">
+<button type="button" onClick="{{it.pick}}" aria-pressed="{{it.pressed}}" style="text-align: left; cursor: pointer; min-height: 56px; padding: 12px 14px; border-radius: 12px; font: 600 15px Inter, sans-serif; background: {{it.bg}}; color: {{it.fg}}; border: 1px solid {{it.border}}">{{it.name}}<span style="display: block; font-size: 13px; font-weight: 400; margin-top: 3px; color: {{it.sub}}">{{it.short}}</span></button>
+</template>
+</nav>
+
+<div style="min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="padding: 24px; border-radius: 18px; background: {{c.surface}}; border: 1px solid {{c.border}}; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 26px; letter-spacing: -0.01em">{{cur.name}}</h2>
+<div style="display: flex; padding: 3px; border-radius: 10px; border: 1px solid {{c.border}}">
+<template data-for="periods" data-as="p">
+<button type="button" onClick="{{p.pick}}" aria-pressed="{{p.pressed}}" style="border: 0; cursor: pointer; font: 600 13px Inter, sans-serif; padding: 8px 14px; min-height: 36px; border-radius: 8px; background: {{p.bg}}; color: {{p.fg}}">{{p.label}}</button>
+</template>
+</div>
+</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: {{c.muted}}">{{cur.task}}</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 10px">
+<template data-for="tiles" data-as="k">
+<div style="padding: 14px 16px; border-radius: 12px; background: {{k.bg}}; border: 1px solid {{k.border}}; border-top: 3px solid {{k.top}}"><div style="font-size: 12px; color: {{k.muted}}">{{k.label}}</div><div style="font-family: Manrope, Inter, sans-serif; font-weight: 800; font-size: 26px; margin-top: 4px">{{k.value}}</div><div style="font-size: 12px; margin-top: 2px; color: {{k.deltaColor}}">{{k.delta}}</div></div>
+</template>
+</div>
+
+<template data-if="is.mkt">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="padding: 18px; border-radius: 14px; background: {{c.bg}}; border: 1px solid {{c.border}}; display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 14px; font-weight: 700">{{mkt.chartTitle}}</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; align-items: end; height: 190px; padding: 0 12px">
+<template data-for="mkt.cols" data-as="col">
+<div style="display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 100%">
+<div style="font-size: 12px; font-weight: 600">{{col.total}}</div>
+<div style="width: 64%; display: flex; flex-direction: column-reverse; border-radius: 6px 6px 0 0; overflow: hidden">
+<template data-for="col.segs" data-as="sg"><div style="height: {{sg.h}}; background: {{sg.color}}"></div></template>
+</div>
+<div style="font-size: 12px; color: {{c.muted}}">{{col.label}}</div>
+</div>
+</template>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 16px; font-size: 12px; color: {{c.muted}}">
+<template data-for="mkt.legend" data-as="lg"><div style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: {{lg.color}}"></span>{{lg.label}}</div></template>
+</div>
+</div>
+<div style="padding: 6px 18px 10px; border-radius: 14px; background: {{c.bg}}; border: 1px solid {{c.border}}; overflow-x: auto">
+<table class="dt" style="min-width: 520px">
+<thead><tr><th scope="col" style="width: 34%">{{mkt.h.a}}</th><th scope="col" class="num" style="width: 22%">{{mkt.h.b}}</th><th scope="col" class="num" style="width: 22%">{{mkt.h.c}}</th><th scope="col" class="num" style="width: 22%">{{mkt.h.d}}</th></tr></thead>
+<tbody>
+<template data-for="mkt.rows" data-as="r">
+<tr><th scope="row" style="font-weight: 500">{{r.a}}</th><td class="num">{{r.b}}</td><td class="num">{{r.c}}</td><td class="num" style="font-weight: 600; color: {{r.color}}">{{r.d}}</td></tr>
+</template>
+</tbody>
+</table>
+</div>
+</div>
+</template>
+
+<template data-if="is.tel">
+<div style="padding: 6px 18px 10px; border-radius: 14px; background: {{c.bg}}; border: 1px solid {{c.border}}; overflow-x: auto">
+<table class="dt" style="min-width: 620px">
+<thead><tr><th scope="col" style="width: 22%">{{tel.h.a}}</th><th scope="col" class="num" style="width: 13%">{{tel.h.b}}</th><th scope="col" class="num" style="width: 13%">{{tel.h.c}}</th><th scope="col" class="num" style="width: 13%">{{tel.h.d}}</th><th scope="col" class="num" style="width: 13%">{{tel.h.e}}</th><th scope="col" class="num" style="width: 13%">{{tel.h.f}}</th><th scope="col" class="num" style="width: 13%">{{tel.h.g}}</th></tr></thead>
+<tbody>
+<template data-for="tel.rows" data-as="r">
+<tr><th scope="row" style="font-weight: 500">{{r.a}}</th><td class="num">{{r.b}}</td><td class="num">{{r.c}}</td><td class="num">{{r.d}}</td><td class="num" style="background: {{r.missBg}}; color: {{r.missFg}}">{{r.e}}</td><td class="num">{{r.f}}</td><td class="num">{{r.g}}</td></tr>
+</template>
+</tbody>
+<tfoot><tr><th scope="row">{{tel.foot.a}}</th><td class="num">{{tel.foot.b}}</td><td class="num">{{tel.foot.c}}</td><td class="num">{{tel.foot.d}}</td><td class="num">{{tel.foot.e}}</td><td class="num">{{tel.foot.f}}</td><td class="num">{{tel.foot.g}}</td></tr></tfoot>
+</table>
+</div>
+</template>
+
+<template data-if="is.task">
+<div style="padding: 18px; border-radius: 14px; background: {{c.bg}}; border: 1px solid {{c.border}}; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px">
+<div style="font-size: 14px; font-weight: 700">{{task.title}}</div>
+<div style="display: flex; gap: 6px">
+<template data-for="task.by" data-as="b">
+<button type="button" onClick="{{b.pick}}" aria-pressed="{{b.pressed}}" style="cursor: pointer; font: 500 13px Inter, sans-serif; padding: 7px 12px; min-height: 34px; border-radius: 999px; background: {{b.bg}}; color: {{b.fg}}; border: 1px solid {{b.border}}">{{b.label}}</button>
+</template>
+</div>
+</div>
+<template data-for="task.rows" data-as="r">
+<div style="display: grid; grid-template-columns: 140px minmax(0, 1fr) 40px; align-items: center; gap: 12px">
+<div style="font-size: 13px; color: {{r.muted}}">{{r.label}}</div>
+<div style="display: flex; height: 16px; border-radius: 4px; overflow: hidden; background: {{r.track}}">
+<template data-for="r.segs" data-as="sg"><div style="width: {{sg.w}}; background: {{sg.color}}"></div></template>
+</div>
+<div style="font-size: 13px; font-weight: 600; text-align: right">{{r.total}}</div>
+</div>
+</template>
+<div style="display: flex; flex-wrap: wrap; gap: 16px; font-size: 12px; color: {{c.muted}}">
+<template data-for="task.legend" data-as="lg"><div style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: {{lg.color}}"></span>{{lg.label}}</div></template>
+</div>
+</div>
+</template>
+
+<template data-if="is.hr">
+<div style="display: flex; flex-wrap: wrap; gap: 14px">
+<div style="flex: 1.3 1 320px; min-width: 0; padding: 18px; border-radius: 14px; background: {{c.bg}}; border: 1px solid {{c.border}}; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 14px; font-weight: 700">{{hr.funnelTitle}}</div>
+<template data-for="hr.funnel" data-as="f">
+<div style="display: grid; grid-template-columns: 96px minmax(0, 1fr) 40px 110px; align-items: center; gap: 10px">
+<div style="font-size: 13px; color: {{f.muted}}">{{f.label}}</div>
+<div style="height: 20px; border-radius: 5px; background: {{f.track}}"><div style="height: 20px; border-radius: 5px; width: {{f.width}}; background: {{f.fill}}"></div></div>
+<div style="font-size: 13px; font-weight: 600; text-align: right">{{f.count}}</div>
+<div style="font-size: 12px; text-align: right; color: {{f.muted}}">{{f.conv}}</div>
+</div>
+</template>
+</div>
+<div style="flex: 1 1 260px; min-width: 0; padding: 18px; border-radius: 14px; background: {{c.bg}}; border: 1px solid {{c.border}}; display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 14px; font-weight: 700">{{hr.lossTitle}}</div>
+<template data-for="hr.losses" data-as="l">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px"><span>{{l.label}}</span><span style="font-weight: 600">{{l.value}}</span></div>
+<div style="height: 8px; border-radius: 4px; background: {{l.track}}"><div style="height: 8px; border-radius: 4px; width: {{l.width}}; background: {{l.fill}}"></div></div>
+</div>
+</template>
+</div>
+</div>
+</template>
+
+<template data-if="is.vac">
+<div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start">
+<div style="flex: 2 1 460px; min-width: 0; padding: 6px 14px 10px; border-radius: 14px; background: {{c.bg}}; border: 1px solid {{c.border}}; overflow-x: auto">
+<table class="dt" style="min-width: 560px">
+<thead><tr><th scope="col" style="width: 15%">{{vac.h.a}}</th><th scope="col" style="width: 20%">{{vac.h.b}}</th><th scope="col" style="width: 17%">{{vac.h.c}}</th><th scope="col" style="width: 11%">{{vac.h.d}}</th><th scope="col" style="width: 11%">{{vac.h.e}}</th><th scope="col" class="num" style="width: 8%">{{vac.h.f}}</th><th scope="col" style="width: 18%">{{vac.h.g}}</th></tr></thead>
+<tbody>
+<template data-for="vac.rows" data-as="r">
+<tr><td><span style="display: inline-block; padding: 3px 9px; border-radius: 6px; font-size: 12px; font-weight: 600; background: {{r.mBg}}; color: {{r.mFg}}">{{r.month}}</span></td><th scope="row" style="font-weight: 500">{{r.name}}</th><td style="color: {{r.muted}}">{{r.dept}}</td><td style="background: {{r.ovBg}}">{{r.start}}</td><td style="background: {{r.ovBg}}">{{r.end}}</td><td class="num">{{r.days}}</td><td><span style="display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: {{r.sBg}}; color: {{r.sFg}}">{{r.status}}</span></td></tr>
+</template>
+</tbody>
+</table>
+</div>
+<div style="flex: 1 1 220px; min-width: 0; padding: 6px 14px 10px; border-radius: 14px; background: {{c.bg}}; border: 1px solid {{c.border}}">
+<table class="dt">
+<thead><tr><th scope="col" style="width: 50%">{{vac.sh.a}}</th><th scope="col" class="num" style="width: 25%">{{vac.sh.b}}</th><th scope="col" class="num" style="width: 25%">{{vac.sh.c}}</th></tr></thead>
+<tbody>
+<template data-for="vac.sum" data-as="r">
+<tr><th scope="row" style="font-weight: 500">{{r.name}}</th><td class="num">{{r.used}}</td><td class="num" style="font-weight: 600; color: {{r.leftColor}}">{{r.left}}</td></tr>
+</template>
+</tbody>
+</table>
+</div>
+</div>
+</template>
+
+<template data-if="is.proc">
+<div style="padding: 6px 14px 10px; border-radius: 14px; background: {{c.bg}}; border: 1px solid {{c.border}}; overflow-x: auto">
+<table class="dt" style="min-width: 860px">
+<thead><tr><th scope="col" style="width: 9%">{{proc.h.a}}</th><th scope="col" style="width: 8%">{{proc.h.b}}</th><th scope="col" class="num" style="width: 7%">{{proc.h.c}}</th><th scope="col" style="width: 12%">{{proc.h.d}}</th><th scope="col" style="width: 13%">{{proc.h.e}}</th><th scope="col" style="width: 12%">{{proc.h.f}}</th><th scope="col" style="width: 13%">{{proc.h.g}}</th><th scope="col" style="width: 13%">{{proc.h.h}}</th><th scope="col" style="width: 13%">{{proc.h.i}}</th></tr></thead>
+<tbody>
+<template data-for="proc.rows" data-as="r">
+<tr><th scope="row" style="font-weight: 600; color: {{r.link}}">{{r.id}}</th><td>{{r.due}}</td><td class="num">{{r.qty}}</td><td style="background: {{r.printBg}}; color: {{r.printFg}}">{{r.print}}</td><td style="background: {{r.supBg}}; color: {{r.supFg}}">{{r.sup}}</td><td><span style="display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: {{r.s0bg}}; color: {{r.s0fg}}">{{r.s0}}</span></td><td><span style="display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: {{r.s1bg}}; color: {{r.s1fg}}">{{r.s1}}</span></td><td><span style="display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: {{r.s2bg}}; color: {{r.s2fg}}">{{r.s2}}</span></td><td><span style="display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: {{r.s3bg}}; color: {{r.s3fg}}">{{r.s3}}</span></td></tr>
+</template>
+</tbody>
+</table>
+</div>
+</template>
+</div>
+
+<div style="border-radius: 16px; border: 1px solid {{c.border}}; background: {{c.surface}}; overflow-x: auto">
+<table class="mt" style="min-width: 520px">
+<thead><tr><th scope="col" style="width: 30%">{{t.colMetric}}</th><th scope="col" style="width: 70%">{{t.colHow}}</th></tr></thead>
+<tbody>
+<template data-for="metrics" data-as="m">
+<tr><th scope="row" style="font-weight: 600">{{m.name}}</th><td style="color: {{m.muted}}">{{m.how}}</td></tr>
+</template>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<nav aria-label="{{t.listLabel}}" style="margin: 64px 0 48px; padding-top: 24px; border-top: 1px solid {{c.border}}; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px">
+<a href="case-kpi.html" style="min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; font-size: 15px; color: {{c.muted}}; text-decoration: none">{{t.prev}}</a>
+<a href="contact.html" style="min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; font-size: 15px; color: {{c.accent}}; text-decoration: none">{{t.next}}</a>
+</nav>
+<footer style="padding: 0 0 40px; font-size: 13px; color: {{c.muted}}">{{t.footer}}</footer>
+</div>
+</div>
+</template>
+<template id="tpl-Header">
+<div style="width: 100%; background: {{c.bg}}; color: {{c.text}}; font-family: Inter, system-ui, sans-serif; border-bottom: 1px solid {{c.border}}">
+<header style="max-width: 1120px; margin: 0 auto; padding: 20px 32px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="index.html" style="font-family: Manrope, Inter, sans-serif; font-weight: 800; font-size: 20px; letter-spacing: -0.01em; color: {{c.text}}; text-decoration: none">{{t.name}}</a>
+<nav aria-label="{{t.navLabel}}" style="display: flex; flex-wrap: wrap; align-items: center; gap: 22px; font-size: 15px">
+<a href="index.html" style="color: {{homeColor}}; font-weight: {{homeWeight}}; text-decoration: none">{{t.home}}</a>
+<a href="case-tracking.html" style="color: {{casesColor}}; font-weight: {{casesWeight}}; text-decoration: none">{{t.cases}}</a>
+<a href="dashboards.html" style="color: {{dashColor}}; font-weight: {{dashWeight}}; text-decoration: none">{{t.dash}}</a>
+<a href="contact.html" style="color: {{contactColor}}; font-weight: {{contactWeight}}; text-decoration: none">{{t.contact}}</a>
+<div style="display: flex; padding: 3px; border: 1px solid {{c.border}}; border-radius: 999px; background: {{c.surface}}">
+<button type="button" onClick="{{setRu}}" aria-pressed="{{ruPressed}}" style="border: 0; cursor: pointer; font: 600 13px Inter, sans-serif; padding: 8px 14px; min-height: 36px; border-radius: 999px; background: {{ruBg}}; color: {{ruFg}}">RU</button>
+<button type="button" onClick="{{setEn}}" aria-pressed="{{enPressed}}" style="border: 0; cursor: pointer; font: 600 13px Inter, sans-serif; padding: 8px 14px; min-height: 36px; border-radius: 999px; background: {{enBg}}; color: {{enFg}}">EN</button>
+</div>
+</nav>
+</header>
+</div>
+</template>
+<script>
+window.__pageMeta = { ru: 'Ещё дашборды – Семён Попков', en: 'More dashboards – Simon Popkov' };
+
+class HeaderComponent extends DCLogic {
+  renderVals() {
+    var themes = {
+      graphite: { bg: '#F6F7F9', surface: '#FFFFFF', border: '#E3E6EB', text: '#14171F', muted: '#565D6B', accent: '#2F5BEA', onAccent: '#FFFFFF' },
+      sage: { bg: '#F8F6F1', surface: '#FFFFFF', border: '#E6E1D6', text: '#1F1E1B', muted: '#5C5850', accent: '#1E6B52', onAccent: '#FFFFFF' },
+      night: { bg: '#0E1116', surface: '#161A21', border: '#272D38', text: '#E9ECF1', muted: '#9AA3B2', accent: '#7EA6FF', onAccent: '#0E1116' }
+    };
+    var c = themes[this.props.theme] || themes.graphite;
+    var lang = this.props.lang || 'ru';
+    var ru = lang === 'ru';
+    var t = ru
+      ? { name: 'Семён Попков', home: 'Главная', cases: 'Кейсы', dash: 'Дашборды', contact: 'Контакты', navLabel: 'Разделы сайта' }
+      : { name: 'Simon Popkov', home: 'Home', cases: 'Cases', dash: 'Dashboards', contact: 'Contact', navLabel: 'Site sections' };
+    var active = this.props.active || 'home';
+    var self = this;
+    var pick = function (l) { if (self.props.onLang) self.props.onLang(l); };
+    var seg = function (on) { return { bg: on ? c.accent : 'transparent', fg: on ? c.onAccent : c.muted }; };
+    var out = { c: c, t: t,
+      setRu: function () { pick('ru'); }, setEn: function () { pick('en'); },
+      ruBg: seg(ru).bg, ruFg: seg(ru).fg, enBg: seg(!ru).bg, enFg: seg(!ru).fg,
+      ruPressed: ru ? 'true' : 'false', enPressed: ru ? 'false' : 'true' };
+    ['home', 'cases', 'dash', 'contact'].forEach(function (k) {
+      out[k + 'Color'] = k === active ? c.text : c.muted;
+      out[k + 'Weight'] = k === active ? '600' : '400';
+    });
+    return out;
+  }
+}
+
+window.__components.Header = HeaderComponent;
+
+
+class PageComponent extends DCLogic {
+  constructor(props) { super(props); this.state = { lang: null, sel: 0, period: 1, taskBy: 0 }; }
+  renderVals() {
+    var themes = {
+      graphite: { bg: '#F6F7F9', surface: '#FFFFFF', border: '#E3E6EB', text: '#14171F', muted: '#565D6B', accent: '#2F5BEA', onAccent: '#FFFFFF', soft: '#E8EEFD', track: '#E9ECF1',
+        pal: ['#2F5BEA', '#8FA8F5', '#E07A2E', '#9AA3B2'], okSoft: '#DDF3E9', okText: '#14684A', warnSoft: '#FDEBDD', warnText: '#9A4A12', bad: '#FBE3E1', badText: '#A1261B', up: '#14684A', down: '#A1261B',
+        months: [['#E8EEFD', '#2547B8'], ['#FDEBDD', '#9A4A12'], ['#DDF3E9', '#14684A'], ['#F0E6FA', '#6B3FA0']] },
+      sage: { bg: '#F8F6F1', surface: '#FFFFFF', border: '#E6E1D6', text: '#1F1E1B', muted: '#5C5850', accent: '#1E6B52', onAccent: '#FFFFFF', soft: '#E3EFE9', track: '#ECE8DF',
+        pal: ['#1E6B52', '#8DBFAA', '#C9732C', '#A9A296'], okSoft: '#E3EFE9', okText: '#1E6B52', warnSoft: '#F7E7D6', warnText: '#8E4A14', bad: '#F8E2DC', badText: '#9A2F1C', up: '#1E6B52', down: '#9A2F1C',
+        months: [['#E3EFE9', '#1E6B52'], ['#F7E7D6', '#8E4A14'], ['#E6ECF7', '#2B4C8C'], ['#EFE6F3', '#6A3F83']] },
+      night: { bg: '#0E1116', surface: '#161A21', border: '#272D38', text: '#E9ECF1', muted: '#9AA3B2', accent: '#7EA6FF', onAccent: '#0E1116', soft: '#1C2740', track: '#232934',
+        pal: ['#7EA6FF', '#3F5A99', '#F0A35E', '#5C6575'], okSoft: '#16302A', okText: '#7DE3BE', warnSoft: '#3A2A1C', warnText: '#F5B87F', bad: '#3A1F22', badText: '#FFB4A8', up: '#7DE3BE', down: '#FFB4A8',
+        months: [['#1C2740', '#9DBBFF'], ['#3A2A1C', '#F5B87F'], ['#16302A', '#7DE3BE'], ['#2A2140', '#C7A8F5']] }
+    };
+    var theme = this.props.theme || 'graphite';
+    var c = themes[theme] || themes.graphite;
+    var lang = this.state.lang || this.props.lang || 'ru';
+    var ru = lang === 'ru';
+    var L = function (r, e) { return ru ? r : e; };
+    var t = {
+      title: L('Ещё дашборды', 'More dashboards'),
+      lede: L('Шесть отчётов для разных отделов. Выберите дашборд и сравните, как менялись показатели до и после его внедрения.', 'Six reports for different teams. Pick a dashboard and compare the numbers before and after it was rolled out.'),
+      listLabel: L('Дашборды', 'Dashboards'), periods: [L('До внедрения', 'Before rollout'), L('После внедрения', 'After rollout')],
+      colMetric: L('Метрика', 'Metric'), colHow: L('Как считается', 'Calculation'),
+      prev: L('← Кейс 04: KPI сотрудника', '← Case 04: employee KPI'), next: L('Контакты →', 'Contact →'), footer: L('© 2026 Семён Попков', '© 2026 Simon Popkov')
+    };
+    var P = this.state.period, sel = this.state.sel, self = this;
+    var fmt = function (v, d) { var s = d ? (Math.round(v * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d) : String(Math.round(v)); s = ru ? s.replace('.', ',') : s; return s.replace(/\B(?=(\d{3})+(?!\d))/g, ru ? ' ' : ','); };
+    var pct = function (v) { return fmt(v * 100, 1) + '%'; };
+    var sum = function (a) { return a.reduce(function (x, y) { return x + y; }, 0); };
+    // tile: label, value now, value before, better when lower?, formatter
+    var tile = function (label, v1, v0, lowerBetter, f) {
+      var showDelta = P === 1 && v0 !== v1;
+      var good = lowerBetter ? v1 < v0 : v1 > v0;
+      var diff = v1 - v0;
+      var dTxt = showDelta ? (diff > 0 ? '+' : '−') + (f === pct ? fmt(Math.abs(diff) * 100, 1) + L(' п. п.', ' pp') : f(Math.abs(diff))) + L(' к периоду до', ' vs before') : ' ';
+      return { label: label, value: f(v1), delta: dTxt, deltaColor: good ? c.up : c.down, bg: c.bg, border: c.border, muted: c.muted, top: c.accent };
+    };
+    var pick2 = function (a) { return a[P]; };
+
+    var D = [
+      { name: L('Маркетинг', 'Marketing'), short: L('Лиды по каналам и менеджерам', 'Leads by channel and manager'),
+        task: L('Показывает поток новых обращений по каналам, сколько из них менеджеры доводят до сделки и как быстро закрывают лиды.', 'Shows new leads by channel, how many each manager converts to deals and how fast leads get closed.'),
+        metrics: [[L('Новые лиды', 'New leads'), L('Лиды, созданные за период, по дате создания', 'Leads created in the period, by creation date')],
+          [L('Канал', 'Channel'), L('Откуда пришёл лид: телефония, почта, мессенджеры, сайт и т. д.', 'Where the lead came from: phone, email, messengers, website and so on')],
+          [L('Конверсия в сделку', 'Lead-to-deal'), L('Лиды, переведённые в сделку ÷ все закрытые лиды', 'Leads converted to deals ÷ all closed leads')],
+          [L('Время до закрытия лида', 'Time to close a lead'), L('Среднее время от создания лида до его закрытия: перевода в сделку или отказа', 'Average time from lead creation to closing it, either as a deal or a rejection')]] },
+      { name: L('Телефония', 'Telephony'), short: L('Звонки по менеджерам', 'Calls by manager'),
+        task: L('Контроль нагрузки менеджеров по звонкам: входящие и исходящие, пропущенные и время разговоров.', 'Tracks manager call workload: inbound and outbound, missed calls and talk time.'),
+        metrics: [[L('Звонки', 'Calls'), L('Входящие и исходящие звонки из журнала телефонии CRM', 'Inbound and outbound calls from the CRM telephony log')],
+          [L('Пропущенные', 'Missed'), L('Входящие без ответа; доля – от всех входящих. Ячейка подсвечивается, если доля выше 5%', 'Unanswered inbound calls; the share is of all inbound. The cell is highlighted above 5%')],
+          [L('Минуты разговоров', 'Talk minutes'), L('Сумма длительности успешных звонков', 'Total duration of successful calls')],
+          [L('Средний звонок', 'Average call'), L('Минуты разговоров ÷ успешные звонки', 'Talk minutes ÷ successful calls')]] },
+      { name: L('Качество задач', 'Task quality'), short: L('Ошибки в ведении задач', 'Errors in task tracking'),
+        task: L('Находит задачи без времени, без крайнего срока, с просрочкой или перерасходом и показывает, в каких отделах и у кого их больше.', 'Finds tasks without an estimate or deadline, overdue or over budget, and shows which teams and people have the most.'),
+        metrics: [[L('Без времени', 'No estimate'), L('В задаче не указаны плановые трудозатраты', 'The task has no planned time')],
+          [L('Без крайнего срока', 'No deadline'), L('В задаче не указан крайний срок', 'The task has no deadline')],
+          [L('Просрочено', 'Overdue'), L('Крайний срок прошёл, задача не закрыта', 'Deadline passed, task still open')],
+          [L('Перерасход', 'Over budget'), L('Фактические трудозатраты больше плановых', 'Logged time above planned')],
+          [L('Проблемная задача', 'Problem task'), L('Задача хотя бы с одной ошибкой; считается один раз', 'A task with at least one error, counted once')]] },
+      { name: 'HR', short: L('Воронка подбора', 'Hiring funnel'),
+        task: L('Показывает, сколько кандидатов проходит каждый этап подбора, где воронка теряет людей и по каким причинам.', 'Shows how many candidates pass each hiring stage, where the funnel loses people and why.'),
+        metrics: [[L('Заявки', 'Applications'), L('Новые элементы воронки подбора за период', 'New items in the hiring pipeline in the period')],
+          [L('Конверсия по стадиям', 'Stage conversion'), L('Дошли до стадии ÷ дошли до предыдущей', 'Reached the stage ÷ reached the previous one')],
+          [L('Причины отказа', 'Rejection reasons'), L('Проигрышные стадии воронки подбора: у каждой причины своя стадия', 'Lost stages of the hiring pipeline: each reason is its own stage')],
+          [L('Вышли на работу', 'Hired'), L('Кандидаты на стадии «Выход на работу»', 'Candidates at the Started work stage')]] },
+      { name: L('Отпуска', 'Vacations'), short: L('График и пересечения', 'Schedule and overlaps'),
+        task: L('Собирает график отпусков в одном месте, подсвечивает пересечения внутри отдела и показывает, сколько дней осталось у каждого сотрудника.', 'Keeps the vacation schedule in one place, highlights overlaps within a team and shows each employee’s remaining days.'),
+        metrics: [[L('Отпуск', 'Vacation'), L('Элемент смарт-процесса «Отпуска»: сотрудник, даты, статус согласования', 'An item in the Vacations smart process: employee, dates, approval status')],
+          [L('Цвет месяца', 'Month color'), L('Строки окрашены по месяцу начала отпуска, чтобы периоды было легко различать', 'Rows are colored by start month so periods are easy to tell apart')],
+          [L('Пересечение', 'Overlap'), L('У сотрудников одного отдела совпадает хотя бы один день отпуска; даты подсвечиваются', 'Employees from one team share at least one vacation day; the dates are highlighted')],
+          [L('Использовано и осталось', 'Used and left'), L('Дни согласованных отпусков за год и остаток из 28 положенных', 'Days of approved vacation this year and what is left of 28')]] },
+      { name: L('Снабжение', 'Procurement'), short: L('Заказ в одной строке', 'One row per order'),
+        task: L('Сводит данные нескольких смарт-процессов в одну строку заказа: сроки, тираж, способ печати, поставщик и стадии. Подсвечивает задержки и незаполненные поля.', 'Combines several smart processes into one row per order: deadline, quantity, print method, supplier and stages. Highlights delays and empty fields.'),
+        metrics: [[L('Строка заказа', 'Order row'), L('Данные смарт-процессов макета, закупки, приёмки и производства, связанные по номеру заказа', 'Data from the artwork, purchasing, receiving and production smart processes, linked by order number')],
+          [L('Задержка', 'Delay'), L('Плановая дата этапа прошла, этап не завершён; статус оранжевый', 'The stage’s planned date passed and it is not finished; the status turns orange')],
+          [L('Незаполненное поле', 'Empty field'), L('Обязательное поле пусто в связанной карточке; ячейка красная', 'A required field is empty in a linked record; the cell turns red')],
+          [L('Заказов в работе', 'Open orders'), L('Заказы, у которых не завершено производство', 'Orders whose production is not finished')]] }
+    ];
+    var cur = D[sel];
+    var out = { c: c, t: t, theme: theme, lang: lang, cur: cur, is: { mkt: sel === 0, tel: sel === 1, task: sel === 2, hr: sel === 3, vac: sel === 4, proc: sel === 5 } };
+    var tiles = [];
+
+    // ---------- Marketing
+    var chans = [L('Телефония', 'Phone'), L('Почта', 'Email'), L('Мессенджеры', 'Messengers'), L('Сайт', 'Website')];
+    var weeksData = [[[30, 18, 25, 22], [28, 20, 27, 19], [33, 17, 24, 21], [31, 19, 29, 23]], [[32, 19, 30, 24], [34, 18, 33, 26], [33, 21, 35, 25], [36, 20, 37, 27]]];
+    var mgrs = [L('Анна К.', 'Anna K.'), L('Дмитрий П.', 'Dmitry P.'), L('Ольга В.', 'Olga V.'), L('Сергей Т.', 'Sergey T.')];
+    var share = [0.31, 0.27, 0.23, 0.19], convM = [[0.081, 0.072, 0.065, 0.059], [0.104, 0.096, 0.088, 0.081]];
+    var mktStats = [0, 1].map(function (p) {
+      var leads = sum(weeksData[p].map(sum));
+      var rows = mgrs.map(function (n, i) { var l = Math.round(leads * share[i]); var d = Math.round(l * convM[p][i]); return { n: n, l: l, d: d }; });
+      var deals = sum(rows.map(function (r) { return r.d; }));
+      return { leads: leads, rows: rows, deals: deals, conv: deals / sum(rows.map(function (r) { return r.l; })), time: [31, 19][p] };
+    });
+    if (sel === 0) {
+      var m1 = mktStats[P], m0 = mktStats[0];
+      tiles = [tile(L('Новых лидов', 'New leads'), m1.leads, m0.leads, false, fmt), tile(L('В сделку', 'To deal'), m1.deals, m0.deals, false, fmt),
+        tile(L('Конверсия', 'Conversion'), m1.conv, m0.conv, false, pct), tile(L('До закрытия лида, ч', 'Time to close, h'), m1.time, m0.time, true, fmt)];
+      var wk = weeksData[P], mxw = Math.max.apply(null, weeksData[1].map(sum));
+      out.mkt = {
+        chartTitle: L('Новые лиды по неделям и каналам', 'New leads by week and channel'),
+        cols: wk.map(function (w, i) { return { label: L('Неделя ', 'Week ') + (i + 1), total: String(sum(w)), segs: w.map(function (v, k) { return { h: Math.round(v / mxw * 140) + 'px', color: c.pal[k] }; }) }; }),
+        legend: chans.map(function (ch, k) { return { label: ch, color: c.pal[k] }; }),
+        h: { a: L('Менеджер', 'Manager'), b: L('Лидов', 'Leads'), c: L('В сделку', 'To deal'), d: L('Конверсия', 'Conversion') },
+        rows: m1.rows.map(function (r) { return { a: r.n, b: String(r.l), c: String(r.d), d: pct(r.d / r.l), color: c.text }; })
+      };
+    }
+
+    // ---------- Telephony
+    var telD = [[[820, 430, 390, 41, 2480], [760, 400, 360, 38, 2210], [640, 350, 290, 35, 1830], [560, 300, 260, 30, 1560], [400, 220, 180, 22, 1090]],
+      [[870, 450, 420, 12, 2950], [800, 420, 380, 11, 2640], [690, 370, 320, 10, 2210], [610, 320, 290, 9, 1920], [460, 240, 220, 7, 1390]]];
+    var telNames = mgrs.concat([L('Игорь Л.', 'Igor L.')]);
+    var telTot = function (p) { var r = telD[p]; return { all: sum(r.map(function (x) { return x[0]; })), inn: sum(r.map(function (x) { return x[1]; })), miss: sum(r.map(function (x) { return x[3]; })), min: sum(r.map(function (x) { return x[4]; })) }; };
+    if (sel === 1) {
+      var T1 = telTot(P), T0 = telTot(0);
+      var avgC = function (T) { return T.min / (T.all - T.miss); };
+      tiles = [tile(L('Звонков', 'Calls'), T1.all, T0.all, false, fmt), tile(L('Пропущено', 'Missed'), T1.miss / T1.inn, T0.miss / T0.inn, true, pct),
+        tile(L('Минут разговоров', 'Talk minutes'), T1.min, T0.min, false, fmt), tile(L('Средний звонок, мин', 'Average call, min'), avgC(T1), avgC(T0), false, function (v) { return fmt(v, 1); })];
+      out.tel = {
+        h: { a: L('Менеджер', 'Manager'), b: L('Всего', 'Total'), c: L('Входящие', 'Inbound'), d: L('Исходящие', 'Outbound'), e: L('Пропущено', 'Missed'), f: L('Минут', 'Minutes'), g: L('Ср. звонок', 'Avg call') },
+        rows: telD[P].map(function (r, i) { var hi = r[3] / r[1] > 0.05; return { a: telNames[i], b: fmt(r[0]), c: fmt(r[1]), d: fmt(r[2]), e: r[3] + ' · ' + pct(r[3] / r[1]), f: fmt(r[4]), g: fmt(r[4] / (r[0] - r[3]), 1), missBg: hi ? c.bad : 'transparent', missFg: hi ? c.badText : c.text }; }),
+        foot: { a: L('Итого', 'Total'), b: fmt(T1.all), c: fmt(T1.inn), d: fmt(T1.all - T1.inn), e: T1.miss + ' · ' + pct(T1.miss / T1.inn), f: fmt(T1.min), g: fmt(avgC(T1), 1) }
+      };
+    }
+
+    // ---------- Task quality
+    var errNames = [L('Без времени', 'No estimate'), L('Без срока', 'No deadline'), L('Просрочено', 'Overdue'), L('Перерасход', 'Over budget')];
+    var depts = [L('Внедрение', 'Implementation'), L('Разработка', 'Development'), L('Поддержка', 'Support'), L('Продажи', 'Sales'), L('Бухгалтерия', 'Accounting')];
+    var people = [L('Алексей Р.', 'Alexey R.'), L('Вера Н.', 'Vera N.'), L('Ильдар Ш.', 'Ildar Sh.'), L('Ольга В.', 'Olga V.'), L('Сергей Т.', 'Sergey T.')];
+    var byDept = [[[12, 7, 11, 4], [9, 6, 8, 4], [7, 3, 9, 2], [3, 2, 5, 1], [2, 1, 3, 1]], [[3, 1, 4, 1], [2, 1, 3, 2], [2, 1, 3, 1], [1, 1, 2, 1], [1, 0, 1, 0]]];
+    var byPers = [[[8, 5, 7, 3], [6, 4, 6, 3], [5, 3, 6, 2], [4, 2, 5, 2], [3, 2, 4, 1]], [[2, 1, 3, 1], [2, 1, 2, 1], [1, 1, 2, 1], [1, 0, 2, 1], [1, 0, 1, 0]]];
+    var probTasks = [96, 27];
+    if (sel === 2) {
+      var errTot = function (p) { return [0, 1, 2, 3].map(function (k) { return sum(byDept[p].map(function (r) { return r[k]; })); }); };
+      var E1 = errTot(P), E0 = errTot(0);
+      tiles = [tile(L('Проблемных задач', 'Problem tasks'), probTasks[P], probTasks[0], true, fmt)].concat(errNames.slice(0, 3).map(function (n, k) { return tile(n, E1[k], E0[k], true, fmt); }));
+      var src = this.state.taskBy === 0 ? byDept[P] : byPers[P];
+      var lbl = this.state.taskBy === 0 ? depts : people;
+      var mxT = Math.max.apply(null, byDept[0].map(sum).concat(byPers[0].map(sum)));
+      out.task = {
+        title: L('Ошибки по типам', 'Errors by type'),
+        by: [L('По отделам', 'By team'), L('По ответственным', 'By owner')].map(function (b, i) { var on = i === self.state.taskBy; return { label: b, pressed: on ? 'true' : 'false', pick: function () { self.setState({ taskBy: i }); }, bg: on ? c.soft : 'transparent', fg: on ? c.accent : c.text, border: on ? c.accent : c.border }; }),
+        rows: src.map(function (r, i) { return { label: lbl[i], total: String(sum(r)), muted: c.muted, track: c.track, segs: r.map(function (v, k) { return { w: (v / mxT * 100) + '%', color: c.pal[k] }; }) }; }),
+        legend: errNames.map(function (n, k) { return { label: n, color: c.pal[k] }; })
+      };
+    }
+
+    // ---------- HR
+    var stagesHR = [L('Отклик', 'Applied'), L('Скрининг', 'Screening'), L('Интервью', 'Interview'), L('Тестовое', 'Test task'), L('Оффер', 'Offer'), L('Выход', 'Started')];
+    var fun = [[231, 120, 58, 24, 10, 7], [236, 138, 78, 40, 20, 16]];
+    var lossN = [L('Не подошёл опыт', 'Experience mismatch'), L('Не вышел на связь', 'No response'), L('Ожидания по зарплате', 'Salary expectations'), L('Принял другой оффер', 'Took another offer')];
+    var loss = [[62, 41, 28, 9], [48, 17, 19, 4]];
+    if (sel === 3) {
+      var f1 = fun[P], f0 = fun[0];
+      tiles = [tile(L('Заявок', 'Applications'), f1[0], f0[0], false, fmt), tile(L('Забраковано', 'Rejected'), sum(loss[P]), sum(loss[0]), true, fmt),
+        tile(L('Вышли на работу', 'Hired'), f1[5], f0[5], false, fmt), tile(L('Конверсия в найм', 'Hire rate'), f1[5] / f1[0], f0[5] / f0[0], false, pct)];
+      var mxL = Math.max.apply(null, loss[0]);
+      out.hr = {
+        funnelTitle: L('Конверсия по стадиям', 'Conversion by stage'), lossTitle: L('Причины отказа (проигрышные стадии)', 'Rejection reasons (lost stages)'),
+        funnel: f1.map(function (v, i) { return { label: stagesHR[i], count: String(v), width: Math.max(v / f1[0] * 100, 2) + '%', conv: i ? pct(v / f1[i - 1]) + L(' от пред.', ' of prev.') : '', fill: c.accent, on: c.onAccent, track: c.track, muted: c.muted }; }),
+        losses: loss[P].map(function (v, i) { return { label: lossN[i], value: String(v), width: (v / mxL * 100) + '%', fill: c.pal[2], track: c.track }; })
+      };
+    }
+
+    // ---------- Vacations
+    var monthsV = [L('Июнь', 'June'), L('Июль', 'July'), L('Август', 'August'), L('Сентябрь', 'September')];
+    var deptV = { s: L('Продажи', 'Sales'), i: L('Внедрение', 'Implementation'), d: L('Разработка', 'Development'), p: L('Поддержка', 'Support') };
+    // [month, nameIdx, dept, start, end, days, overlap, approved]
+    var vNames = [L('Анна К.', 'Anna K.'), L('Дмитрий П.', 'Dmitry P.'), L('Вера Н.', 'Vera N.'), L('Ильдар Ш.', 'Ildar Sh.'), L('Ольга В.', 'Olga V.'), L('Алексей Р.', 'Alexey R.'), L('Сергей Т.', 'Sergey T.'), L('Мария С.', 'Maria S.')];
+    var vac = [
+      [[0, 0, 's', '02.06', '15.06', 14, 1, 1], [0, 1, 's', '09.06', '22.06', 14, 1, 0], [1, 2, 'i', '07.07', '20.07', 14, 1, 1], [1, 3, 'i', '14.07', '27.07', 14, 1, 0], [1, 4, 's', '21.07', '30.07', 10, 0, 1], [2, 5, 'd', '04.08', '17.08', 14, 1, 1], [2, 6, 'd', '11.08', '17.08', 7, 1, 0], [3, 7, 'p', '08.09', '21.09', 14, 0, 1]],
+      [[0, 0, 's', '02.06', '15.06', 14, 0, 1], [0, 1, 's', '16.06', '29.06', 14, 0, 1], [1, 2, 'i', '07.07', '20.07', 14, 0, 1], [1, 3, 'i', '21.07', '03.08', 14, 0, 1], [1, 4, 's', '21.07', '30.07', 10, 0, 1], [2, 5, 'd', '04.08', '17.08', 14, 1, 1], [2, 6, 'd', '11.08', '17.08', 7, 1, 1], [3, 7, 'p', '08.09', '21.09', 14, 0, 1]]
+    ];
+    var usedBase = [[7, 5, 0, 7, 10, 3, 7, 0], [7, 5, 0, 7, 10, 3, 7, 0]];
+    if (sel === 4) {
+      var vstat = function (p) { var rows = vac[p]; return { n: rows.length, ov: rows.filter(function (r) { return r[6]; }).length / 2, pend: rows.filter(function (r) { return !r[7]; }).length }; };
+      var V1 = vstat(P), V0 = vstat(0);
+      tiles = [tile(L('Отпусков в графике', 'Vacations planned'), V1.n, V0.n, false, fmt), tile(L('Пересечений в отделах', 'Team overlaps'), V1.ov, V0.ov, true, fmt), tile(L('Ждут согласования', 'Awaiting approval'), V1.pend, V0.pend, true, fmt)];
+      out.vac = {
+        h: { a: L('Месяц', 'Month'), b: L('Сотрудник', 'Employee'), c: L('Отдел', 'Team'), d: L('Начало', 'Start'), e: L('Конец', 'End'), f: L('Дней', 'Days'), g: L('Статус', 'Status') },
+        rows: vac[P].map(function (r) { return { month: monthsV[r[0]], mBg: c.months[r[0]][0], mFg: c.months[r[0]][1], name: vNames[r[1]], dept: deptV[r[2]], start: r[3], end: r[4], days: String(r[5]), ovBg: r[6] ? c.warnSoft : 'transparent', status: r[7] ? L('Согласован', 'Approved') : L('На согласовании', 'Pending'), sBg: r[7] ? c.okSoft : c.warnSoft, sFg: r[7] ? c.okText : c.warnText, muted: c.muted }; }),
+        sh: { a: L('Сотрудник', 'Employee'), b: L('Использ.', 'Used'), c: L('Осталось', 'Left') },
+        sum: vNames.map(function (n, i) { var row = vac[P].filter(function (r) { return r[1] === i; })[0]; var used = usedBase[P][i] + (row && row[7] ? row[5] : 0); var left = 28 - used; return { name: n, used: String(used), left: String(left), leftColor: left > 14 ? c.warnText : c.text }; })
+      };
+    }
+
+    // ---------- Procurement
+    var stName = [L('Готово', 'Done'), L('В работе', 'In progress'), L('Задержка', 'Delayed'), L('Не заполнено', 'Empty')];
+    var stCol = [[c.okSoft, c.okText], [c.track, c.muted], [c.warnSoft, c.warnText], [c.bad, c.badText]];
+    var printN = { o: L('Офсет', 'Offset'), d: L('Цифровая', 'Digital'), s: L('Шелкография', 'Screen'), '': '' };
+    var supN = { a: L('Поставщик А', 'Supplier A'), b: L('Поставщик Б', 'Supplier B'), v: L('Поставщик В', 'Supplier C'), '': '' };
+    var orders = [
+      [['З-1042', '12.11', '500', 'o', 'a', [0, 0, 2, 1]], ['З-1047', '15.11', '1 000', '', 'b', [0, 2, 1, 1]], ['З-1051', '18.11', '250', 'd', '', [1, 3, 1, 1]], ['З-1053', '20.11', '2 000', 's', 'v', [2, 1, 1, 1]], ['З-1058', '22.11', '300', '', '', [0, 0, 0, 2]], ['З-1060', '25.11', '800', 'o', 'a', [0, 1, 1, 1]]],
+      [['З-1142', '12.02', '500', 'o', 'a', [0, 0, 0, 1]], ['З-1147', '15.02', '1 000', 'd', 'b', [0, 0, 1, 1]], ['З-1151', '18.02', '250', 'd', 'v', [0, 1, 1, 1]], ['З-1153', '20.02', '2 000', 's', 'v', [0, 2, 1, 1]], ['З-1158', '22.02', '300', 'o', 'a', [0, 0, 0, 1]], ['З-1160', '25.02', '800', 'o', '', [0, 1, 1, 1]]]
+    ];
+    if (sel === 5) {
+      var pstat = function (p) { var o = orders[p]; var delayed = 0, empty = 0, open = 0; o.forEach(function (r) { if (r[5].indexOf(2) >= 0) delayed++; empty += (r[3] ? 0 : 1) + (r[4] ? 0 : 1) + r[5].filter(function (x) { return x === 3; }).length; if (r[5][3] !== 0) open++; }); return { delayed: delayed, empty: empty, open: open }; };
+      var S1 = pstat(P), S0 = pstat(0);
+      tiles = [tile(L('Заказов в работе', 'Open orders'), S1.open, S0.open, false, fmt), tile(L('С задержкой', 'Delayed'), S1.delayed, S0.delayed, true, fmt), tile(L('Незаполненных полей', 'Empty fields'), S1.empty, S0.empty, true, fmt)];
+      var empty = L('не заполнено', 'empty');
+      out.proc = {
+        h: { a: L('Заказ', 'Order'), b: L('Срок', 'Due'), c: L('Тираж', 'Qty'), d: L('Печать', 'Print'), e: L('Поставщик', 'Supplier'), f: L('Макет', 'Artwork'), g: L('Закупка', 'Purchasing'), h: L('Приёмка', 'Receiving'), i: L('Производство', 'Production') },
+        rows: orders[P].map(function (r) {
+          var o = { id: r[0], due: r[1], qty: r[2], link: c.accent,
+            print: r[3] ? printN[r[3]] : empty, printBg: r[3] ? 'transparent' : c.bad, printFg: r[3] ? c.text : c.badText,
+            sup: r[4] ? supN[r[4]] : empty, supBg: r[4] ? 'transparent' : c.bad, supFg: r[4] ? c.text : c.badText };
+          r[5].forEach(function (s, k) { o['s' + k] = stName[s]; o['s' + k + 'bg'] = stCol[s][0]; o['s' + k + 'fg'] = stCol[s][1]; });
+          return o;
+        })
+      };
+    }
+
+    var seg = function (on) { return { bg: on ? c.accent : 'transparent', fg: on ? c.onAccent : c.muted }; };
+    out.setLang = function (l) { self.setState({ lang: l }); };
+    out.items = D.map(function (d, i) { var on = i === sel; return { name: d.name, short: d.short, pressed: on ? 'true' : 'false', pick: function () { self.setState({ sel: i }); }, bg: on ? c.soft : c.surface, fg: on ? c.accent : c.text, border: on ? c.accent : c.border, sub: c.muted }; });
+    out.periods = t.periods.map(function (p, i) { var s = seg(i === P); return { label: p, bg: s.bg, fg: s.fg, pressed: i === P ? 'true' : 'false', pick: function () { self.setState({ period: i }); } }; });
+    out.tiles = tiles;
+    out.metrics = cur.metrics.map(function (m) { return { name: m[0], how: m[1], muted: c.muted }; });
+    ['mkt', 'tel', 'task', 'hr', 'vac', 'proc'].forEach(function (k) { if (!out[k]) out[k] = { h: {}, sh: {}, rows: [], cols: [], legend: [], foot: {}, by: [], funnel: [], losses: [], sum: [] }; });
+    return out;
+  }
+}
+
+window.__components.Page = PageComponent;
+
+</script>
+</body>
+</html>

@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Личный KPI сотрудника – Семён Попков</title>
+<meta name="description" content="Семён Попков (Simon Popkov) – BI-аналитик. Кейсы с интерактивными дашбордами. BI Analyst portfolio with interactive dashboard case studies.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Manrope:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;background:#F6F7F9}
+body{-webkit-font-smoothing:antialiased}
+button{font-family:inherit}
+a:focus-visible,button:focus-visible{outline:2px solid #2F5BEA;outline-offset:2px}
+@media (max-width:640px){
+  h1{font-size:34px !important}
+  h2{font-size:24px !important}
+}
+.mt{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px;line-height:1.5}
+.mt th,.mt td{text-align:left;vertical-align:top;padding:14px 16px;border-bottom:1px solid rgba(128,128,128,.22)}
+.mt thead th{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;opacity:.7}
+.mt tbody tr:last-child td,.mt tbody tr:last-child th{border-bottom:0}
+.kt{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:13px;font-variant-numeric:tabular-nums}
+.kt th,.kt td{padding:10px 12px;border-bottom:1px solid rgba(128,128,128,.22);text-align:left}
+.kt thead th{font-size:12px;font-weight:600;opacity:.75}
+.kt tbody tr:last-child th,.kt tbody tr:last-child td{border-bottom:0}
+</style>
+<script src="assets/app.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<noscript>Для просмотра сайта включите JavaScript. Please enable JavaScript to view this site.</noscript>
+<template id="tpl-Page">
+<div style="background: {{c.bg}}; color: {{c.text}}; font-family: Inter, system-ui, sans-serif; min-height: 100vh; width: 100%">
+<div data-import="Header" theme="{{theme}}" lang="{{lang}}" active="cases" on-lang="{{setLang}}" hint-size="100%,81px"></div>
+<div style="max-width: 1120px; margin: 0 auto; padding: 0 32px; box-sizing: border-box">
+
+<nav aria-label="{{t.casesNav}}" style="display: flex; flex-wrap: wrap; gap: 8px; padding: 28px 0 0">
+<template data-for="tabs" data-as="tab">
+<a href="{{tab.href}}" style="padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 500; text-decoration: none; background: {{tab.bg}}; color: {{tab.fg}}; border: 1px solid {{tab.border}}">{{tab.label}}</a>
+</template>
+</nav>
+
+<section style="padding: 40px 0 48px; display: flex; flex-direction: column; gap: 20px">
+<div style="font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: {{c.accent}}">{{t.kicker}}</div>
+<h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-weight: 800; font-size: 48px; line-height: 1.1; letter-spacing: -0.025em; max-width: 820px">{{t.title}}</h1>
+<p style="margin: 0; font-size: 18px; line-height: 1.55; color: {{c.muted}}; max-width: 720px">{{t.lede}}</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 12px; margin-top: 8px">
+<template data-for="results" data-as="r">
+<div style="padding: 20px 22px; border-radius: 14px; background: {{r.surface}}; border: 1px solid {{r.border}}; display: flex; flex-direction: column; gap: 6px">
+<div style="font-family: Manrope, Inter, sans-serif; font-weight: 800; font-size: 32px; letter-spacing: -0.02em; color: {{r.accent}}">{{r.value}}</div>
+<div style="font-size: 14px; line-height: 1.45; color: {{r.muted}}">{{r.label}}</div>
+</div>
+</template>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; font-size: 14px; color: {{c.muted}}">
+<template data-for="meta" data-as="m">
+<div><span style="font-weight: 600; color: {{m.text}}">{{m.k}}:</span> {{m.v}}</div>
+</template>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px">
+<h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 28px; letter-spacing: -0.015em">{{t.dashTitle}}</h2>
+<div style="font-size: 13px; color: {{c.muted}}">{{t.demoNote}}</div>
+</div>
+
+<div style="border-radius: 18px; border: 1px solid {{c.border}}; background: {{c.surface}}; display: flex; flex-wrap: wrap; overflow: hidden">
+<aside style="flex: 1 1 220px; max-width: 270px; padding: 22px; box-sizing: border-box; border-right: 1px solid {{c.border}}; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 16px; font-weight: 700">{{t.filters}}</div>
+<div style="font-size: 13px; color: {{c.muted}}; margin-top: 4px">{{t.fEmp}}</div>
+<template data-for="emps" data-as="o">
+<button type="button" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="text-align: left; cursor: pointer; min-height: 44px; padding: 10px 12px; border-radius: 10px; font: 500 14px Inter, sans-serif; background: {{o.bg}}; color: {{o.fg}}; border: 1px solid {{o.border}}">{{o.label}}<span style="display: block; font-size: 12px; font-weight: 400; margin-top: 2px; color: {{o.sub}}">{{o.role}}</span></button>
+</template>
+<div style="font-size: 13px; color: {{c.muted}}; margin-top: 8px">{{t.fMonth}}</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<template data-for="monthsPick" data-as="m">
+<button type="button" onClick="{{m.pick}}" aria-pressed="{{m.pressed}}" style="cursor: pointer; font: 500 13px Inter, sans-serif; padding: 8px 12px; min-height: 36px; border-radius: 999px; background: {{m.bg}}; color: {{m.fg}}; border: 1px solid {{m.border}}">{{m.label}}</button>
+</template>
+</div>
+</aside>
+
+<div style="flex: 999 1 560px; min-width: 0; padding: 22px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px; background: {{c.bg}}">
+<div role="tablist" style="display: flex; flex-wrap: wrap; gap: 4px; padding: 3px; border-radius: 10px; border: 1px solid {{c.border}}; background: {{c.surface}}; align-self: flex-start">
+<template data-for="views" data-as="v">
+<button type="button" role="tab" aria-selected="{{v.pressed}}" onClick="{{v.pick}}" style="border: 0; cursor: pointer; font: 600 14px Inter, sans-serif; padding: 9px 16px; min-height: 40px; border-radius: 8px; background: {{v.bg}}; color: {{v.fg}}">{{v.label}}</button>
+</template>
+</div>
+
+<template data-if="isPlan">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="padding: 26px; border-radius: 16px; background: {{c.surface}}; border: 1px solid {{c.border}}; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 28px">
+<div><div style="font-size: 13px; color: {{c.muted}}">{{t.hoursMonth}}</div><div style="font-family: Manrope, Inter, sans-serif; font-weight: 800; font-size: 64px; line-height: 1; margin-top: 6px">{{plan.hours}}<span style="font-size: 22px; font-weight: 600; color: {{c.muted}}"> {{t.h}}</span></div></div>
+<div style="padding-left: 24px; border-left: 1px solid {{c.border}}"><div style="font-size: 13px; color: {{c.muted}}">{{t.ofDevelop}}</div><div style="font-family: Manrope, Inter, sans-serif; font-weight: 800; font-size: 34px; margin-top: 6px">{{plan.dev}}<span style="font-size: 16px; font-weight: 600; color: {{c.muted}}"> {{t.h}}</span></div></div>
+</div>
+<div style="font-size: 20px; font-weight: 600">{{plan.headline}}</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="position: relative; height: 16px; border-radius: 8px; background: {{c.track}}">
+<div style="height: 16px; border-radius: 8px; width: {{plan.width}}; background: {{c.ok}}"></div>
+<template data-for="levels" data-as="l">
+<div style="position: absolute; top: -5px; left: {{l.left}}; width: 2px; height: 26px; background: {{l.color}}"></div>
+</template>
+</div>
+<div style="position: relative; height: 18px; font-size: 12px; color: {{c.muted}}">
+<template data-for="levels" data-as="l">
+<span style="position: absolute; left: {{l.labelLeft}}; white-space: nowrap">{{l.label}}</span>
+</template>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 15px; color: {{c.muted}}"><span>{{plan.now}}</span><span>{{plan.next}}</span></div>
+</div>
+<div style="font-size: 14px; font-weight: 700">{{t.tasksTitle}}</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 10px">
+<template data-for="taskCards" data-as="k">
+<div style="padding: 16px; border-radius: 12px; background: {{k.surface}}; border: 1px solid {{k.border}}"><div style="font-size: 12px; color: {{k.muted}}">{{k.label}}</div><div style="font-family: Manrope, Inter, sans-serif; font-weight: 800; font-size: 30px; margin-top: 4px; color: {{k.color}}">{{k.value}}</div></div>
+</template>
+</div>
+</div>
+</template>
+
+<template data-if="isTime">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="padding: 18px; border-radius: 14px; background: {{c.surface}}; border: 1px solid {{c.border}}; display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 14px; font-weight: 700">{{t.dailyTitle}}</div>
+<div style="display: flex; align-items: flex-end; gap: 6px; height: 140px">
+<template data-for="daily" data-as="d">
+<div style="flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 100%">
+<div style="width: 100%; height: {{d.h}}; border-radius: 4px 4px 0 0; background: {{d.fill}}"></div>
+<span style="font-size: 10px; color: {{d.muted}}">{{d.day}}</span>
+</div>
+</template>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 18px; font-size: 12px; color: {{c.muted}}">
+<div style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: {{c.accent}}"></span>{{t.lgSame}}</div>
+<div style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: {{c.track}}"></span>{{t.lgAhead}}</div>
+</div>
+</div>
+<div style="padding: 18px; border-radius: 14px; background: {{c.surface}}; border: 1px solid {{c.border}}; display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 14px; font-weight: 700">{{t.historyTitle}}</div>
+<template data-for="history" data-as="hh">
+<div style="display: grid; grid-template-columns: 90px minmax(0, 1fr) 110px; align-items: center; gap: 12px">
+<div style="font-size: 13px; color: {{hh.muted}}">{{hh.month}}</div>
+<div style="height: 12px; border-radius: 6px; background: {{hh.track}}"><div style="height: 12px; border-radius: 6px; width: {{hh.width}}; background: {{hh.fill}}"></div></div>
+<div style="font-size: 13px; font-weight: 600; text-align: right">{{hh.value}}</div>
+</div>
+</template>
+</div>
+</div>
+</template>
+
+<template data-if="isTasks">
+<div style="padding: 18px; border-radius: 14px; background: {{c.surface}}; border: 1px solid {{c.border}}; overflow-x: auto">
+<table class="kt" style="min-width: 600px">
+<thead><tr><th scope="col" style="width: 38%">{{t.colTask}}</th><th scope="col" style="width: 18%">{{t.colProject}}</th><th scope="col" style="width: 12%">{{t.colEst}}</th><th scope="col" style="width: 12%">{{t.colLogged}}</th><th scope="col" style="width: 20%">{{t.colState}}</th></tr></thead>
+<tbody>
+<template data-for="tasks" data-as="r">
+<tr><th scope="row" style="font-weight: 500">{{r.name}}</th><td style="color: {{r.muted}}">{{r.project}}</td><td>{{r.est}}</td><td>{{r.logged}}</td><td><span style="display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: {{r.bg}}; color: {{r.fg}}">{{r.state}}</span></td></tr>
+</template>
+</tbody>
+</table>
+</div>
+</template>
+</div>
+</div>
+</section>
+
+<section style="padding: 64px 0 0; display: flex; flex-direction: column; gap: 18px">
+<h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 28px; letter-spacing: -0.015em">{{t.metricsTitle}}</h2>
+<div style="border-radius: 16px; border: 1px solid {{c.border}}; background: {{c.surface}}; overflow-x: auto">
+<table class="mt" style="min-width: 640px">
+<thead><tr><th scope="col" style="width: 24%">{{t.colMetric}}</th><th scope="col" style="width: 52%">{{t.colHow}}</th><th scope="col" style="width: 24%">{{t.colWhere}}</th></tr></thead>
+<tbody>
+<template data-for="metrics" data-as="m">
+<tr><th scope="row" style="font-weight: 600">{{m.name}}</th><td style="color: {{m.muted}}">{{m.how}}</td><td style="color: {{m.muted}}">{{m.where}}</td></tr>
+</template>
+</tbody>
+</table>
+</div>
+</section>
+
+<section style="padding: 64px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 28px">
+<template data-for="story" data-as="s">
+<div style="display: flex; flex-direction: column; gap: 8px"><div style="font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: {{s.accent}}">{{s.k}}</div><div style="font-size: 16px; line-height: 1.6">{{s.v}}</div></div>
+</template>
+</section>
+
+<nav aria-label="{{t.casesNav}}" style="margin: 64px 0 48px; padding-top: 24px; border-top: 1px solid {{c.border}}; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px">
+<a href="case-sales.html" style="min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; font-size: 15px; color: {{c.muted}}; text-decoration: none">{{t.prev}}</a>
+<a href="dashboards.html" style="min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; font-size: 15px; color: {{c.accent}}; text-decoration: none">{{t.next}}</a>
+</nav>
+<footer style="padding: 0 0 40px; font-size: 13px; color: {{c.muted}}">{{t.footer}}</footer>
+</div>
+</div>
+</template>
+<template id="tpl-Header">
+<div style="width: 100%; background: {{c.bg}}; color: {{c.text}}; font-family: Inter, system-ui, sans-serif; border-bottom: 1px solid {{c.border}}">
+<header style="max-width: 1120px; margin: 0 auto; padding: 20px 32px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="index.html" style="font-family: Manrope, Inter, sans-serif; font-weight: 800; font-size: 20px; letter-spacing: -0.01em; color: {{c.text}}; text-decoration: none">{{t.name}}</a>
+<nav aria-label="{{t.navLabel}}" style="display: flex; flex-wrap: wrap; align-items: center; gap: 22px; font-size: 15px">
+<a href="index.html" style="color: {{homeColor}}; font-weight: {{homeWeight}}; text-decoration: none">{{t.home}}</a>
+<a href="case-tracking.html" style="color: {{casesColor}}; font-weight: {{casesWeight}}; text-decoration: none">{{t.cases}}</a>
+<a href="dashboards.html" style="color: {{dashColor}}; font-weight: {{dashWeight}}; text-decoration: none">{{t.dash}}</a>
+<a href="contact.html" style="color: {{contactColor}}; font-weight: {{contactWeight}}; text-decoration: none">{{t.contact}}</a>
+<div style="display: flex; padding: 3px; border: 1px solid {{c.border}}; border-radius: 999px; background: {{c.surface}}">
+<button type="button" onClick="{{setRu}}" aria-pressed="{{ruPressed}}" style="border: 0; cursor: pointer; font: 600 13px Inter, sans-serif; padding: 8px 14px; min-height: 36px; border-radius: 999px; background: {{ruBg}}; color: {{ruFg}}">RU</button>
+<button type="button" onClick="{{setEn}}" aria-pressed="{{enPressed}}" style="border: 0; cursor: pointer; font: 600 13px Inter, sans-serif; padding: 8px 14px; min-height: 36px; border-radius: 999px; background: {{enBg}}; color: {{enFg}}">EN</button>
+</div>
+</nav>
+</header>
+</div>
+</template>
+<script>
+window.__pageMeta = { ru: 'Личный KPI сотрудника – Семён Попков', en: 'Personal KPI page – Simon Popkov' };
+
+class HeaderComponent extends DCLogic {
+  renderVals() {
+    var themes = {
+      graphite: { bg: '#F6F7F9', surface: '#FFFFFF', border: '#E3E6EB', text: '#14171F', muted: '#565D6B', accent: '#2F5BEA', onAccent: '#FFFFFF' },
+      sage: { bg: '#F8F6F1', surface: '#FFFFFF', border: '#E6E1D6', text: '#1F1E1B', muted: '#5C5850', accent: '#1E6B52', onAccent: '#FFFFFF' },
+      night: { bg: '#0E1116', surface: '#161A21', border: '#272D38', text: '#E9ECF1', muted: '#9AA3B2', accent: '#7EA6FF', onAccent: '#0E1116' }
+    };
+    var c = themes[this.props.theme] || themes.graphite;
+    var lang = this.props.lang || 'ru';
+    var ru = lang === 'ru';
+    var t = ru
+      ? { name: 'Семён Попков', home: 'Главная', cases: 'Кейсы', dash: 'Дашборды', contact: 'Контакты', navLabel: 'Разделы сайта' }
+      : { name: 'Simon Popkov', home: 'Home', cases: 'Cases', dash: 'Dashboards', contact: 'Contact', navLabel: 'Site sections' };
+    var active = this.props.active || 'home';
+    var self = this;
+    var pick = function (l) { if (self.props.onLang) self.props.onLang(l); };
+    var seg = function (on) { return { bg: on ? c.accent : 'transparent', fg: on ? c.onAccent : c.muted }; };
+    var out = { c: c, t: t,
+      setRu: function () { pick('ru'); }, setEn: function () { pick('en'); },
+      ruBg: seg(ru).bg, ruFg: seg(ru).fg, enBg: seg(!ru).bg, enFg: seg(!ru).fg,
+      ruPressed: ru ? 'true' : 'false', enPressed: ru ? 'false' : 'true' };
+    ['home', 'cases', 'dash', 'contact'].forEach(function (k) {
+      out[k + 'Color'] = k === active ? c.text : c.muted;
+      out[k + 'Weight'] = k === active ? '600' : '400';
+    });
+    return out;
+  }
+}
+
+window.__components.Header = HeaderComponent;
+
+
+class PageComponent extends DCLogic {
+  constructor(props) { super(props); this.state = { lang: null, emp: 0, month: 2, view: 0 }; }
+  renderVals() {
+    var themes = {
+      graphite: { bg: '#F6F7F9', surface: '#FFFFFF', border: '#E3E6EB', text: '#14171F', muted: '#565D6B', accent: '#2F5BEA', onAccent: '#FFFFFF', soft: '#E8EEFD', ok: '#1F9D6B', warn: '#E07A2E', track: '#E9ECF1', bad: '#FBE3E1', badText: '#A1261B', okSoft: '#DDF3E9', okText: '#14684A' },
+      sage: { bg: '#F8F6F1', surface: '#FFFFFF', border: '#E6E1D6', text: '#1F1E1B', muted: '#5C5850', accent: '#1E6B52', onAccent: '#FFFFFF', soft: '#E3EFE9', ok: '#2E8A63', warn: '#C9732C', track: '#ECE8DF', bad: '#F8E2DC', badText: '#9A2F1C', okSoft: '#E3EFE9', okText: '#1E6B52' },
+      night: { bg: '#0E1116', surface: '#161A21', border: '#272D38', text: '#E9ECF1', muted: '#9AA3B2', accent: '#7EA6FF', onAccent: '#0E1116', soft: '#1C2740', ok: '#4FD1A1', warn: '#F0A35E', track: '#232934', bad: '#3A1F22', badText: '#FFB4A8', okSoft: '#16302A', okText: '#7DE3BE' }
+    };
+    var theme = this.props.theme || 'graphite';
+    var c = themes[theme] || themes.graphite;
+    var lang = this.state.lang || this.props.lang || 'ru';
+    var ru = lang === 'ru';
+    var T = {
+      ru: {
+        casesNav: 'Кейсы', kicker: 'Кейс 04 · Команда', title: 'Личный KPI-дашборд сотрудника',
+        lede: 'Сотрудник в любой день месяца видит количество отработанных часов, число часов до следующего уровня KPI и данные за прошлые месяцы. Ранее эта информация была доступна только при расчёте заработной платы.',
+        res: [['52% → 94%', 'доля трудозатрат, внесённых до крайнего срока'], ['+14%', 'средняя выработка часов по отделу за первый квартал']],
+        meta: [['Источники данных', 'задачи, учёт рабочего времени, справочник уровней KPI']],
+        dashTitle: 'Дашборд', demoNote: 'Интерактивная копия на демо-данных',
+        filters: 'Фильтры', fEmp: 'Сотрудник', fMonth: 'Месяц',
+        emps: [['Алексей Р.', 'Разработчик'], ['Вера Н.', 'Аналитик'], ['Ильдар Ш.', 'Разработчик']],
+        months: ['Окт', 'Ноя', 'Дек'], monthsLong: ['Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'],
+        views: ['План на месяц', 'Хронометраж', 'Задачи'],
+        hoursMonth: 'Отработано за месяц', ofDevelop: 'из них Develop', sameDay: 'Внесено день в день', h: 'ч',
+        toLevel: function (p, h) { return 'До KPI ' + p + '% осталось ' + h + ' ч'; }, maxLevel: 'Максимальный уровень KPI достигнут',
+        nowKpi: function (p) { return 'Сейчас KPI ' + p + '%'; }, nextLevel: function (h) { return 'Следующий уровень – ' + h + ' ч'; }, topLevel: 'Это верхний уровень',
+        tasksTitle: 'Количество задач', tAll: 'Всего', tEst: 'Оценить трудозатраты', tOver: 'Просрочено', tWork: 'В работе',
+        dailyTitle: 'Часы по рабочим дням', lgSame: 'Внесённые часы', lgAhead: 'Ещё впереди',
+        historyTitle: 'Прошлые месяцы: часы и уровень KPI',
+        colTask: 'Задача', colProject: 'Проект', colEst: 'Оценка, ч', colLogged: 'Факт, ч', colState: 'Статус',
+        states: ['В работе', 'Выполнена', 'Просрочена', 'Без оценки'],
+        taskNames: ['Интеграция с телефонией', 'Отчёт по складским остаткам', 'Настройка роботов воронки', 'Миграция контактов', 'Шаблон коммерческого предложения', 'Права доступа для отдела'],
+        projects: ['Проект А', 'Проект Б', 'Проект В'],
+        metricsTitle: 'Метрики и как они считаются', colMetric: 'Метрика', colHow: 'Как считается', colWhere: 'Где на дашборде',
+        metrics: [
+          ['Отработано за месяц', 'Сумма трудозатрат сотрудника по всем задачам за выбранный месяц', 'Главная цифра'],
+          ['Develop', 'Трудозатраты по внутренним задачам компании, а не по клиентским', 'Рядом с главной цифрой'],
+          ['Уровень KPI', 'Ступень по порогам: 65 ч – 3%, 85 ч – 5%, 100 ч – 8% к окладу', 'Шкала, подпись «Сейчас KPI»'],
+          ['Часов до следующего уровня KPI', 'Ближайший порог выше − отработанные часы', 'Заголовок над шкалой'],
+          ['Задачи по статусам', 'Задачи сотрудника за месяц: всего, без оценки, с просроченным сроком, в работе', 'Карточки задач'],
+          ['История месяцев', 'Итог часов и достигнутый уровень KPI по каждому закрытому месяцу', 'Вкладка «Хронометраж»']
+        ],
+        story: [['Задача', 'Сотрудники узнавали о своём уровне KPI и недостающих часах только при расчёте заработной платы, когда повлиять на размер бонуса было уже невозможно. Данные за прошлые периоды содержались только в расчётных листах.'], ['Решение', 'Личный дашборд сотрудника: отработанные часы за месяц, количество часов до следующего уровня KPI, задачи и хронометраж по дням с историей прошлых месяцев.'], ['Результат', 'Доля трудозатрат, внесённых до крайнего срока, выросла с 52% до 94%: сотрудники стали заинтересованы в своевременном учёте всех часов, поскольку они влияют на размер бонуса. Средняя выработка по отделу за первый квартал увеличилась на 14%.']],
+        prev: '← Кейс 03: продажи и финансы', next: 'Ещё дашборды →', footer: '© 2026 Семён Попков'
+      },
+      en: {
+        casesNav: 'Cases', kicker: 'Case 04 · Team', title: 'Personal KPI dashboard for employees',
+        lede: 'On any day of the month an employee sees the hours worked, the number of hours to the next KPI level and data for previous months. Previously this information was available only at payroll.',
+        res: [['52% → 94%', 'share of time entries logged by the deadline'], ['+14%', 'average billed hours in the department in the first quarter']],
+        meta: [['Data sources', 'tasks, time tracking, KPI level reference']],
+        dashTitle: 'Dashboard', demoNote: 'Interactive copy on demo data',
+        filters: 'Filters', fEmp: 'Employee', fMonth: 'Month',
+        emps: [['Alexey R.', 'Developer'], ['Vera N.', 'Analyst'], ['Ildar Sh.', 'Developer']],
+        months: ['Oct', 'Nov', 'Dec'], monthsLong: ['July', 'August', 'September', 'October', 'November', 'December'],
+        views: ['Monthly plan', 'Time log', 'Tasks'],
+        hoursMonth: 'Hours this month', ofDevelop: 'of which Develop', sameDay: 'Logged same day', h: 'h',
+        toLevel: function (p, h) { return h + ' h left to the ' + p + '% KPI level'; }, maxLevel: 'Top KPI level reached',
+        nowKpi: function (p) { return 'Current KPI ' + p + '%'; }, nextLevel: function (h) { return 'Next level at ' + h + ' h'; }, topLevel: 'This is the top level',
+        tasksTitle: 'Tasks', tAll: 'Total', tEst: 'Need an estimate', tOver: 'Overdue', tWork: 'In progress',
+        dailyTitle: 'Hours by working day', lgSame: 'Logged hours', lgAhead: 'Still ahead',
+        historyTitle: 'Past months: hours and KPI level',
+        colTask: 'Task', colProject: 'Project', colEst: 'Estimate, h', colLogged: 'Logged, h', colState: 'Status',
+        states: ['In progress', 'Done', 'Overdue', 'No estimate'],
+        taskNames: ['Telephony integration', 'Warehouse stock report', 'Pipeline automation rules', 'Contact migration', 'Proposal template', 'Team access rights'],
+        projects: ['Project A', 'Project B', 'Project C'],
+        metricsTitle: 'Metrics and how they are calculated', colMetric: 'Metric', colHow: 'Calculation', colWhere: 'Where on the dashboard',
+        metrics: [
+          ['Hours this month', 'Sum of the employee’s logged time across all tasks in the selected month', 'Main number'],
+          ['Develop', 'Logged time on the company’s internal tasks rather than client work', 'Next to the main number'],
+          ['KPI level', 'Step by thresholds: 65 h – 3%, 85 h – 5%, 100 h – 8% of base salary', 'Scale, current KPI label'],
+          ['Hours to next KPI level', 'Next threshold − hours logged', 'Headline above the scale'],
+          ['Tasks by status', 'Employee’s tasks in the month: total, unestimated, overdue, in progress', 'Task cards'],
+          ['Month history', 'Total hours and KPI level reached in each closed month', 'Time log tab']
+        ],
+        story: [['Problem', 'Employees learned their KPI level and missing hours only at payroll, when it was too late to influence the bonus. Data for previous periods was available only in payslips.'], ['Solution', 'A personal employee dashboard: hours worked this month, the number of hours to the next KPI level, tasks and a daily time log with previous months.'], ['Impact', 'The share of time entries logged by the deadline rose from 52% to 94%: employees became motivated to record all hours on time, since they affect the bonus. Average billed hours in the department increased by 14% in the first quarter.']],
+        prev: '← Case 03: sales and finance', next: 'More dashboards →', footer: '© 2026 Simon Popkov'
+      }
+    };
+    var t = T[lang];
+    var LV = [[65, 3], [85, 5], [100, 8]], scaleMax = 110;
+    var E = this.state.emp, MO = this.state.month, view = this.state.view;
+    var dec = function (n) { var s = (Math.round(n * 10) / 10).toFixed(1); return ru ? s.replace('.', ',') : s; };
+    var monthly = [[80, 83, 88, 0, 0, 0], [62, 66, 72, 0, 0, 0], [52, 56, 61, 0, 0, 0]];
+    var workDays = [22, 21, 22];
+    var daysDone = [22, 21, 12];
+    var dayHours = function (emp, mo, d) { var b = [3.2, 2.6, 2.1][emp] + mo * 0.35; return Math.round((b + ((d * 7 + emp * 3 + mo) % 5) * 0.55) * 10) / 10; };
+    var days = [];
+    for (var d = 0; d < workDays[MO]; d++) days.push(d < daysDone[MO] ? dayHours(E, MO, d) : 0);
+    var hours = days.reduce(function (a, b) { return a + b; }, 0);
+    var late = function (d) { return ((d * 5 + E * 2 + MO) % 11) < [1, 2, 4][E]; };
+    var doneDays = days.filter(function (h) { return h > 0; }).length;
+    var lateDays = 0; days.forEach(function (h, i) { if (h > 0 && late(i)) lateDays++; });
+    var sameDay = doneDays ? (doneDays - lateDays) / doneDays : 0;
+    var kpi = 0, nextLv = null;
+    LV.forEach(function (l) { if (hours >= l[0]) kpi = l[1]; });
+    for (var i = 0; i < LV.length; i++) { if (hours < LV[i][0]) { nextLv = LV[i]; break; } }
+    var self = this;
+    var seg = function (on) { return { bg: on ? c.accent : 'transparent', fg: on ? c.onAccent : c.muted }; };
+    var stateStyle = [[c.soft, c.accent], [c.okSoft, c.okText], [c.bad, c.badText], [c.track, c.muted]];
+    var taskState = function (k) { return MO < 2 ? (k === 5 ? 2 : 1) : [0, 1, 2, 0, 3, 1][(k + E) % 6]; };
+    var tasks = t.taskNames.map(function (n, k) {
+      var st = taskState(k), est = [12, 8, 6, 16, 4, 3][k];
+      var logged = st === 3 ? dayHours(E, MO, k) : Math.round(est * (0.6 + ((k + E + MO) % 4) * 0.2) * 10) / 10;
+      return { name: n, project: t.projects[(k + E) % 3], est: st === 3 ? '–' : String(est), logged: dec(logged), state: t.states[st], bg: stateStyle[st][0], fg: stateStyle[st][1], muted: c.muted, s: st };
+    });
+    var cnt = function (s) { return tasks.filter(function (x) { return x.s === s; }).length; };
+    var monthTotal = function (mo) { var s = 0; for (var q = 0; q < daysDone[mo]; q++) s += dayHours(E, mo, q); return Math.round(s); };
+    var hist = monthly[E].map(function (h, m) { if (m >= 3 + MO) return null; return m >= 3 ? monthTotal(m - 3) : h; });
+    return {
+      c: c, t: t, theme: theme, lang: lang,
+      setLang: function (l) { self.setState({ lang: l }); },
+      isPlan: view === 0, isTime: view === 1, isTasks: view === 2,
+      tabs: ['01', '02', '03', '04'].map(function (n, k) {
+        var on = k === 3; var href = ['case-tracking.html', 'case-stages.html', 'case-sales.html', 'case-kpi.html'][k];
+        var names = ru ? ['Трек-страница', 'Время на стадиях', 'Продажи и финансы', 'KPI сотрудника'] : ['Tracking page', 'Time in stage', 'Sales and finance', 'Employee KPI'];
+        return { href: href, label: n + ' · ' + names[k], bg: on ? c.text : 'transparent', fg: on ? c.bg : c.muted, border: on ? c.text : c.border };
+      }),
+      results: t.res.map(function (r) { return { value: r[0], label: r[1], surface: c.surface, border: c.border, accent: c.accent, muted: c.muted }; }),
+      meta: t.meta.map(function (m) { return { k: m[0], v: m[1], text: c.text }; }),
+      emps: t.emps.map(function (e, k) { var on = k === E; return { label: e[0], role: e[1], pressed: on ? 'true' : 'false', pick: function () { self.setState({ emp: k }); }, bg: on ? c.soft : 'transparent', fg: on ? c.accent : c.text, border: on ? c.accent : c.border, sub: c.muted }; }),
+      monthsPick: t.months.map(function (m, k) { var on = k === MO; return { label: m, pressed: on ? 'true' : 'false', pick: function () { self.setState({ month: k }); }, bg: on ? c.soft : 'transparent', fg: on ? c.accent : c.text, border: on ? c.accent : c.border }; }),
+      views: t.views.map(function (v, i) { var s = seg(i === view); return { label: v, bg: s.bg, fg: s.fg, pressed: i === view ? 'true' : 'false', pick: function () { self.setState({ view: i }); } }; }),
+      plan: {
+        hours: dec(hours), dev: dec(hours * [0.34, 0.12, 0.41][E]),
+                headline: nextLv ? t.toLevel(nextLv[1], dec(nextLv[0] - hours)) : t.maxLevel,
+        width: Math.min(hours / scaleMax * 100, 100) + '%',
+        now: t.nowKpi(kpi), next: nextLv ? t.nextLevel(nextLv[0]) : t.topLevel
+      },
+      levels: LV.map(function (l) { return { left: (l[0] / scaleMax * 100) + '%', labelLeft: 'calc(' + (l[0] / scaleMax * 100) + '% - 18px)', label: l[0] + ' ' + t.h + ' · ' + l[1] + '%', color: hours >= l[0] ? c.ok : c.text }; }),
+      taskCards: [[t.tAll, tasks.length, c.text], [t.tEst, cnt(3), cnt(3) ? c.warn : c.text], [t.tOver, cnt(2), cnt(2) ? c.badText : c.text], [t.tWork, cnt(0), c.text]].map(function (k) { return { label: k[0], value: String(k[1]), color: k[2], surface: c.surface, border: c.border, muted: c.muted }; }),
+      daily: days.map(function (h, i) { return { day: String(i + 1), h: h > 0 ? (h / 9 * 100) + '%' : '6%', fill: h === 0 ? c.track : c.accent, muted: c.muted }; }),
+      history: hist.map(function (h, m) { if (h === null) return null; var k = 0; LV.forEach(function (l) { if (h >= l[0]) k = l[1]; }); return { month: t.monthsLong[m], width: Math.min(h / scaleMax * 100, 100) + '%', value: h + ' ' + t.h + ' · KPI ' + k + '%', fill: k ? c.ok : c.warn, track: c.track, muted: c.muted }; }).filter(function (x) { return x; }),
+      tasks: tasks,
+      metrics: t.metrics.map(function (m) { return { name: m[0], how: m[1], where: m[2], muted: c.muted }; }),
+      story: t.story.map(function (s) { return { k: s[0], v: s[1], accent: c.accent }; })
+    };
+  }
+}
+
+window.__components.Page = PageComponent;
+
+</script>
+</body>
+</html>

@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Трек-страница заказа – Семён Попков</title>
+<meta name="description" content="Семён Попков (Simon Popkov) – BI-аналитик. Кейсы с интерактивными дашбордами. BI Analyst portfolio with interactive dashboard case studies.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Manrope:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;background:#F6F7F9}
+body{-webkit-font-smoothing:antialiased}
+button{font-family:inherit}
+a:focus-visible,button:focus-visible{outline:2px solid #2F5BEA;outline-offset:2px}
+@media (max-width:640px){
+  h1{font-size:34px !important}
+  h2{font-size:24px !important}
+}
+.mt{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px;line-height:1.5}
+.mt th,.mt td{text-align:left;vertical-align:top;padding:14px 16px;border-bottom:1px solid rgba(128,128,128,.22)}
+.mt thead th{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;opacity:.7}
+.mt tbody tr:last-child td,.mt tbody tr:last-child th{border-bottom:0}
+.it{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:13px}
+.it th,.it td{text-align:left;padding:9px 12px;border-bottom:1px solid rgba(128,128,128,.22)}
+.it th{font-weight:600}
+.it tbody tr:last-child th,.it tbody tr:last-child td{border-bottom:0}
+</style>
+<script src="assets/app.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<noscript>Для просмотра сайта включите JavaScript. Please enable JavaScript to view this site.</noscript>
+<template id="tpl-Page">
+<div style="background: {{c.bg}}; color: {{c.text}}; font-family: Inter, system-ui, sans-serif; min-height: 100vh; width: 100%">
+<div data-import="Header" theme="{{theme}}" lang="{{lang}}" active="cases" on-lang="{{setLang}}" hint-size="100%,81px"></div>
+<div style="max-width: 1120px; margin: 0 auto; padding: 0 32px; box-sizing: border-box">
+
+<nav aria-label="{{t.casesNav}}" style="display: flex; flex-wrap: wrap; gap: 8px; padding: 28px 0 0">
+<template data-for="tabs" data-as="tab">
+<a href="{{tab.href}}" style="padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 500; text-decoration: none; background: {{tab.bg}}; color: {{tab.fg}}; border: 1px solid {{tab.border}}">{{tab.label}}</a>
+</template>
+</nav>
+
+<section style="padding: 40px 0 48px; display: flex; flex-direction: column; gap: 20px">
+<div style="font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: {{c.accent}}">{{t.kicker}}</div>
+<h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-weight: 800; font-size: 48px; line-height: 1.1; letter-spacing: -0.025em; max-width: 820px">{{t.title}}</h1>
+<p style="margin: 0; font-size: 18px; line-height: 1.55; color: {{c.muted}}; max-width: 720px">{{t.lede}}</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 12px; margin-top: 8px">
+<template data-for="results" data-as="r">
+<div style="padding: 20px 22px; border-radius: 14px; background: {{r.surface}}; border: 1px solid {{r.border}}; display: flex; flex-direction: column; gap: 6px">
+<div style="font-family: Manrope, Inter, sans-serif; font-weight: 800; font-size: 32px; letter-spacing: -0.02em; color: {{r.accent}}">{{r.value}}</div>
+<div style="font-size: 14px; line-height: 1.45; color: {{r.muted}}">{{r.label}}</div>
+</div>
+</template>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; font-size: 14px; color: {{c.muted}}">
+<template data-for="meta" data-as="m">
+<div><span style="font-weight: 600; color: {{m.text}}">{{m.k}}:</span> {{m.v}}</div>
+</template>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px">
+<h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 28px; letter-spacing: -0.015em">{{t.dashTitle}}</h2>
+<div style="font-size: 13px; color: {{c.muted}}">{{t.demoNote}}</div>
+</div>
+
+<div style="border-radius: 18px; border: 1px solid {{c.border}}; background: {{c.surface}}; display: flex; flex-wrap: wrap; overflow: hidden">
+<aside style="flex: 1 1 220px; max-width: 280px; padding: 22px; box-sizing: border-box; border-right: 1px solid {{c.border}}; display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 16px; font-weight: 700">{{t.filters}}</div>
+<div style="font-size: 13px; color: {{c.muted}}">{{t.trackLabel}}</div>
+<template data-for="orders" data-as="o">
+<button type="button" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="text-align: left; cursor: pointer; min-height: 44px; padding: 10px 12px; border-radius: 10px; font: 500 14px Inter, sans-serif; background: {{o.bg}}; color: {{o.fg}}; border: 1px solid {{o.border}}">{{o.track}}<span style="display: block; font-size: 12px; font-weight: 400; margin-top: 2px; color: {{o.sub}}">{{o.car}}</span></button>
+</template>
+</aside>
+
+<div style="flex: 999 1 560px; min-width: 0; padding: 22px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px; background: {{c.bg}}">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 10px">
+<div style="padding: 14px; border-radius: 12px; background: {{c.surface}}; border: 1px solid {{c.border}}"><div style="font-size: 12px; color: {{c.muted}}">{{t.kStatus}}</div><div style="font-weight: 700; font-size: 16px; margin-top: 6px; line-height: 1.3">{{cur.status}}</div></div>
+<div style="padding: 14px; border-radius: 12px; background: {{c.surface}}; border: 1px solid {{c.border}}"><div style="font-size: 12px; color: {{c.muted}}">{{t.kProgress}}</div><div style="font-family: Manrope, Inter, sans-serif; font-weight: 800; font-size: 22px; margin-top: 4px">{{cur.progressText}}</div></div>
+<div style="padding: 14px; border-radius: 12px; background: {{c.surface}}; border: 1px solid {{c.border}}"><div style="font-size: 12px; color: {{c.muted}}">{{t.kDays}}</div><div style="font-family: Manrope, Inter, sans-serif; font-weight: 800; font-size: 22px; margin-top: 4px">{{cur.daysText}}</div></div>
+<div style="padding: 14px; border-radius: 12px; background: {{c.surface}}; border: 1px solid {{c.border}}"><div style="font-size: 12px; color: {{c.muted}}">{{t.kEta}}</div><div style="font-family: Manrope, Inter, sans-serif; font-weight: 800; font-size: 22px; margin-top: 4px; color: {{c.accent}}">{{cur.eta}}</div></div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 18px">
+<div style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 14px; font-weight: 700">{{t.infoTitle}}</div>
+<div style="border-radius: 12px; border: 1px solid {{c.border}}; background: {{c.surface}}; overflow: hidden">
+<table class="it">
+<tbody>
+<template data-for="info" data-as="i">
+<tr><th scope="row" style="width: 45%">{{i.k}}</th><td style="color: {{i.muted}}">{{i.v}}</td></tr>
+</template>
+</tbody>
+</table>
+</div>
+<div style="font-size: 14px; font-weight: 700; margin-top: 8px">{{t.routeTitle}}</div>
+<div style="padding: 18px 16px 14px; border-radius: 12px; border: 1px solid {{c.border}}; background: {{c.surface}}; display: flex; flex-direction: column; gap: 12px">
+<div style="position: relative; height: 28px">
+<div style="position: absolute; left: 0; right: 0; top: 13px; height: 3px; border-radius: 2px; background: {{c.track}}"></div>
+<div style="position: absolute; left: 0; top: 13px; height: 3px; border-radius: 2px; width: {{cur.progressPct}}; background: {{c.accent}}"></div>
+<div style="position: absolute; top: 2px; left: {{cur.truckLeft}}; width: 26px; height: 24px; border-radius: 7px; display: flex; align-items: center; justify-content: center; background: {{c.accent}}">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{c.onAccent}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v9H3z"></path><path d="M14 9h4l3 3v3h-7"></path><circle cx="7" cy="17" r="2"></circle><circle cx="17" cy="17" r="2"></circle></svg>
+</div>
+</div>
+<div style="display: flex; justify-content: space-between; gap: 6px; font-size: 12px; color: {{c.muted}}">
+<template data-for="route" data-as="p"><span>{{p}}</span></template>
+</div>
+</div>
+</div>
+
+<div style="flex: 1.2 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 14px; font-weight: 700">{{t.statusTitle}}</div>
+<div style="padding: 8px 16px; border-radius: 12px; border: 1px solid {{c.border}}; background: {{c.surface}}; display: flex; flex-direction: column">
+<template data-for="timeline" data-as="s">
+<div style="display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 6px 0; border-bottom: 1px solid {{s.rowLine}}">
+<div style="position: relative; align-self: stretch; margin: -6px 0">
+<div style="position: absolute; left: 6px; top: 0; width: 2px; height: 15px; background: {{s.up}}"></div>
+<div style="position: absolute; left: 6px; top: 15px; bottom: -1px; width: 2px; background: {{s.down}}"></div>
+<div style="position: absolute; left: 2px; top: 10px; width: 10px; height: 10px; border-radius: 50%; background: {{s.dot}}; box-shadow: 0 0 0 3px {{s.ring}}"></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: {{s.weight}}; color: {{s.color}}">{{s.name}}</span><template data-if="s.hasHint"><span style="font-size: 12px; color: {{s.hintColor}}">{{s.hint}}</span></template></div>
+<span style="font-size: 12px; color: {{s.hintColor}}; white-space: nowrap">{{s.date}}</span>
+</div>
+</template>
+</div>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 14px; font-weight: 700">{{t.guideTitle}}</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 10px">
+<template data-for="guides" data-as="g">
+<div style="padding: 14px; border-radius: 12px; border: 1px solid {{g.border}}; background: {{g.surface}}; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; font-weight: 600">{{g.title}}</span><span style="font-size: 12px; color: {{g.muted}}">{{g.sub}}</span></div>
+</template>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section style="padding: 64px 0 0; display: flex; flex-direction: column; gap: 18px">
+<h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 28px; letter-spacing: -0.015em">{{t.metricsTitle}}</h2>
+<div style="border-radius: 16px; border: 1px solid {{c.border}}; background: {{c.surface}}; overflow-x: auto">
+<table class="mt" style="min-width: 640px">
+<thead><tr><th scope="col" style="width: 24%">{{t.colMetric}}</th><th scope="col" style="width: 52%">{{t.colHow}}</th><th scope="col" style="width: 24%">{{t.colWhere}}</th></tr></thead>
+<tbody>
+<template data-for="metrics" data-as="m">
+<tr><th scope="row" style="font-weight: 600">{{m.name}}</th><td style="color: {{m.muted}}">{{m.how}}</td><td style="color: {{m.muted}}">{{m.where}}</td></tr>
+</template>
+</tbody>
+</table>
+</div>
+</section>
+
+<section style="padding: 64px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 28px">
+<template data-for="story" data-as="s">
+<div style="display: flex; flex-direction: column; gap: 8px"><div style="font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: {{s.accent}}">{{s.k}}</div><div style="font-size: 16px; line-height: 1.6">{{s.v}}</div></div>
+</template>
+</section>
+
+<nav aria-label="{{t.casesNav}}" style="margin: 64px 0 48px; padding-top: 24px; border-top: 1px solid {{c.border}}; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px">
+<a href="index.html" style="min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; font-size: 15px; color: {{c.muted}}; text-decoration: none">{{t.back}}</a>
+<a href="case-stages.html" style="min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; font-size: 15px; color: {{c.accent}}; text-decoration: none">{{t.next}}</a>
+</nav>
+<footer style="padding: 0 0 40px; font-size: 13px; color: {{c.muted}}">{{t.footer}}</footer>
+</div>
+</div>
+</template>
+<template id="tpl-Header">
+<div style="width: 100%; background: {{c.bg}}; color: {{c.text}}; font-family: Inter, system-ui, sans-serif; border-bottom: 1px solid {{c.border}}">
+<header style="max-width: 1120px; margin: 0 auto; padding: 20px 32px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="index.html" style="font-family: Manrope, Inter, sans-serif; font-weight: 800; font-size: 20px; letter-spacing: -0.01em; color: {{c.text}}; text-decoration: none">{{t.name}}</a>
+<nav aria-label="{{t.navLabel}}" style="display: flex; flex-wrap: wrap; align-items: center; gap: 22px; font-size: 15px">
+<a href="index.html" style="color: {{homeColor}}; font-weight: {{homeWeight}}; text-decoration: none">{{t.home}}</a>
+<a href="case-tracking.html" style="color: {{casesColor}}; font-weight: {{casesWeight}}; text-decoration: none">{{t.cases}}</a>
+<a href="dashboards.html" style="color: {{dashColor}}; font-weight: {{dashWeight}}; text-decoration: none">{{t.dash}}</a>
+<a href="contact.html" style="color: {{contactColor}}; font-weight: {{contactWeight}}; text-decoration: none">{{t.contact}}</a>
+<div style="display: flex; padding: 3px; border: 1px solid {{c.border}}; border-radius: 999px; background: {{c.surface}}">
+<button type="button" onClick="{{setRu}}" aria-pressed="{{ruPressed}}" style="border: 0; cursor: pointer; font: 600 13px Inter, sans-serif; padding: 8px 14px; min-height: 36px; border-radius: 999px; background: {{ruBg}}; color: {{ruFg}}">RU</button>
+<button type="button" onClick="{{setEn}}" aria-pressed="{{enPressed}}" style="border: 0; cursor: pointer; font: 600 13px Inter, sans-serif; padding: 8px 14px; min-height: 36px; border-radius: 999px; background: {{enBg}}; color: {{enFg}}">EN</button>
+</div>
+</nav>
+</header>
+</div>
+</template>
+<script>
+window.__pageMeta = { ru: 'Трек-страница заказа – Семён Попков', en: 'Order tracking page – Simon Popkov' };
+
+class HeaderComponent extends DCLogic {
+  renderVals() {
+    var themes = {
+      graphite: { bg: '#F6F7F9', surface: '#FFFFFF', border: '#E3E6EB', text: '#14171F', muted: '#565D6B', accent: '#2F5BEA', onAccent: '#FFFFFF' },
+      sage: { bg: '#F8F6F1', surface: '#FFFFFF', border: '#E6E1D6', text: '#1F1E1B', muted: '#5C5850', accent: '#1E6B52', onAccent: '#FFFFFF' },
+      night: { bg: '#0E1116', surface: '#161A21', border: '#272D38', text: '#E9ECF1', muted: '#9AA3B2', accent: '#7EA6FF', onAccent: '#0E1116' }
+    };
+    var c = themes[this.props.theme] || themes.graphite;
+    var lang = this.props.lang || 'ru';
+    var ru = lang === 'ru';
+    var t = ru
+      ? { name: 'Семён Попков', home: 'Главная', cases: 'Кейсы', dash: 'Дашборды', contact: 'Контакты', navLabel: 'Разделы сайта' }
+      : { name: 'Simon Popkov', home: 'Home', cases: 'Cases', dash: 'Dashboards', contact: 'Contact', navLabel: 'Site sections' };
+    var active = this.props.active || 'home';
+    var self = this;
+    var pick = function (l) { if (self.props.onLang) self.props.onLang(l); };
+    var seg = function (on) { return { bg: on ? c.accent : 'transparent', fg: on ? c.onAccent : c.muted }; };
+    var out = { c: c, t: t,
+      setRu: function () { pick('ru'); }, setEn: function () { pick('en'); },
+      ruBg: seg(ru).bg, ruFg: seg(ru).fg, enBg: seg(!ru).bg, enFg: seg(!ru).fg,
+      ruPressed: ru ? 'true' : 'false', enPressed: ru ? 'false' : 'true' };
+    ['home', 'cases', 'dash', 'contact'].forEach(function (k) {
+      out[k + 'Color'] = k === active ? c.text : c.muted;
+      out[k + 'Weight'] = k === active ? '600' : '400';
+    });
+    return out;
+  }
+}
+
+window.__components.Header = HeaderComponent;
+
+
+class PageComponent extends DCLogic {
+  constructor(props) { super(props); this.state = { lang: null, order: 0 }; }
+  renderVals() {
+    var themes = {
+      graphite: { bg: '#F6F7F9', surface: '#FFFFFF', border: '#E3E6EB', text: '#14171F', muted: '#565D6B', accent: '#2F5BEA', onAccent: '#FFFFFF', soft: '#E8EEFD', ok: '#1F9D6B', track: '#E9ECF1', faint: '#B4BAC5' },
+      sage: { bg: '#F8F6F1', surface: '#FFFFFF', border: '#E6E1D6', text: '#1F1E1B', muted: '#5C5850', accent: '#1E6B52', onAccent: '#FFFFFF', soft: '#E3EFE9', ok: '#1E6B52', track: '#ECE8DF', faint: '#BDB6A8' },
+      night: { bg: '#0E1116', surface: '#161A21', border: '#272D38', text: '#E9ECF1', muted: '#9AA3B2', accent: '#7EA6FF', onAccent: '#0E1116', soft: '#1C2740', ok: '#4FD1A1', track: '#232934', faint: '#4A5362' }
+    };
+    var theme = this.props.theme || 'graphite';
+    var c = themes[theme] || themes.graphite;
+    var lang = this.state.lang || this.props.lang || 'ru';
+    var ru = lang === 'ru';
+    var T = {
+      ru: {
+        casesNav: 'Кейсы', kicker: 'Кейс 01 · Логистика', title: 'Трек-страница заказа для импортёра автомобилей',
+        lede: 'Клиент вводит трек-номер и получает актуальную информацию о статусе заказа, ориентировочных сроках следующих этапов и необходимых документах. Это сокращает количество обращений к менеджерам по типовым вопросам.',
+        res: [['−65%', 'повторных обращений по статусу: с 12–15 до 4–5 сообщений на сделку'], ['40 → 15 мин', 'в неделю тратит менеджер на сопровождение одного заказа']],
+        meta: [['Источники данных', 'воронка сделок «Китай», история стадий']],
+        dashTitle: 'Дашборд', demoNote: 'Интерактивная копия на демо-данных',
+        filters: 'Фильтры', trackLabel: 'Трек-номер', kStatus: 'Текущий статус', kProgress: 'Пройдено этапов', kDays: 'В пути', kEta: 'Прогноз передачи',
+        infoTitle: 'Информация о заказе', routeTitle: 'Карта автовоза', statusTitle: 'Статус заказа', guideTitle: 'Инструкции для клиента',
+        route: ['Завод', 'Граница', 'СВХ', 'Клиент'], days: ' дн.', usually: function (to, d) { return 'Обычно до статуса «' + to + '» проходит ' + d + ' дней'; },
+        infoKeys: ['Марка, модель', 'Комплектация', 'Год выпуска', 'Привод', 'Пробег', 'Цвет', 'VIN'],
+        stages: ['Согласование с клиентом', 'Подбор', 'Требуется инвойс', 'Платёж получен', 'VIN получен', 'Экспортная площадка', 'Готов к отправке', 'Местная перевозка до границы', 'Граница Китай', 'Назначен автовоз', 'Международная перевозка', 'Транзит', 'Брокерский договор', 'Предварительная пошлина', 'Автомобиль на СВХ', 'ПТД подана', 'Выпуск получен (прохождение лаборатории)', 'ЭПТС и СБКТС получены', 'Счета выставлены', 'Квитанции загружены', 'Оформление закончено', 'Запланирована выдача или передача в ТК', 'Автомобиль передан клиенту'],
+        guides: [['Получить ИНН или СНИЛС', 'Через Госуслуги'], ['Найти нотариуса', 'Для заверенной выписки из паспорта'], ['Выписка из помещения', 'Заявление через Госуслуги, 5–10 минут'], ['Выгрузка ТПО из ФТС', 'Из личного кабинета, затем в чат'], ['Возврат остатка с ФТС', 'С кодом таможенного поста'], ['Постановка на учёт', 'Регистрация в ГИБДД']],
+        metricsTitle: 'Метрики и как они считаются', colMetric: 'Метрика', colHow: 'Как считается', colWhere: 'Где на дашборде',
+        metrics: [
+          ['Текущий статус', 'Последняя стадия воронки сделок «Китай», в которую перешла сделка', 'Карточка, лента статусов'],
+          ['Дата этапа', 'Дата перехода сделки в стадию из истории стадий', 'Лента статусов'],
+          ['Обычный срок до этапа', 'Медиана дней между ключевыми стадиями по закрытым сделкам воронки за 6 месяцев', 'Подсказки в ленте'],
+          ['Пройдено этапов', 'Число пройденных стадий ÷ всего стадий в воронке', 'Карточка, карта'],
+          ['В пути', 'Сегодня − дата согласования с клиентом, в календарных днях', 'Карточка'],
+          ['Прогноз передачи', 'Дата текущего этапа + сумма обычных сроков оставшихся этапов', 'Карточка']
+        ],
+        story: [['Задача', 'Клиенты регулярно обращались к менеджерам, чтобы узнать местонахождение автомобиля. Информация о статусе заказа хранилась в карточках сделок и переписке.'], ['Решение', 'Страница по трек-номеру, на которой собраны данные автомобиля, статусы заказа с датами, ориентировочные сроки следующих этапов, карта автовоза и инструкции для клиента.'], ['Результат', 'Количество повторных обращений по статусу заказа сократилось на 65%, время менеджера на сопровождение одного заказа – с 40 до 15 минут в неделю.']],
+        back: '← Все кейсы', next: 'Кейс 02: время на стадиях →', footer: '© 2026 Семён Попков'
+      },
+      en: {
+        casesNav: 'Cases', kicker: 'Case 01 · Logistics', title: 'Order tracking page for a car importer',
+        lede: 'A client enters a tracking number and receives up-to-date information on the order status, the estimated timing of the next stages and the documents required. This reduces routine enquiries to managers.',
+        res: [['−65%', 'repeat status requests: from 12–15 to 4–5 messages per deal'], ['40 → 15 min', 'per week a manager spends on one order']],
+        meta: [['Data sources', 'China deal pipeline, stage history']],
+        dashTitle: 'Dashboard', demoNote: 'Interactive copy on demo data',
+        filters: 'Filters', trackLabel: 'Tracking number', kStatus: 'Current status', kProgress: 'Stages passed', kDays: 'In transit', kEta: 'Expected handover',
+        infoTitle: 'Order details', routeTitle: 'Car carrier map', statusTitle: 'Order status', guideTitle: 'Client instructions',
+        route: ['Factory', 'Border', 'Bonded yard', 'Client'], days: ' d', usually: function (to, d) { return 'Usually ' + d + ' days until “' + to + '”'; },
+        infoKeys: ['Make, model', 'Trim', 'Year', 'Drive', 'Mileage', 'Color', 'VIN'],
+        stages: ['Client approval', 'Vehicle search', 'Invoice required', 'Payment received', 'VIN received', 'Export yard', 'Ready to ship', 'Domestic transport to border', 'China border', 'Car carrier assigned', 'International transport', 'Transit', 'Brokerage agreement', 'Preliminary duty', 'At bonded warehouse', 'Customs declaration filed', 'Release granted (lab check)', 'Vehicle documents issued', 'Invoices issued', 'Receipts uploaded', 'Clearance complete', 'Handover or carrier pickup scheduled', 'Vehicle handed over to client'],
+        guides: [['Get a tax or insurance number', 'Via the government portal'], ['Find a notary', 'For a certified passport copy'], ['Proof of residence', 'Online request, 5–10 minutes'], ['Customs payment receipt', 'From your account, then to chat'], ['Customs balance refund', 'With the customs post code'], ['Vehicle registration', 'With the traffic police']],
+        metricsTitle: 'Metrics and how they are calculated', colMetric: 'Metric', colHow: 'Calculation', colWhere: 'Where on the dashboard',
+        metrics: [
+          ['Current status', 'The latest stage of the China deal pipeline the deal moved into', 'Card, status timeline'],
+          ['Stage date', 'Date the deal entered the stage, from stage history', 'Status timeline'],
+          ['Usual time to stage', 'Median days between key stages across pipeline deals closed in the last 6 months', 'Timeline hints'],
+          ['Stages passed', 'Stages passed ÷ total stages in the pipeline', 'Card, map'],
+          ['In transit', 'Today − client approval date, in calendar days', 'Card'],
+          ['Expected handover', 'Current stage date + usual durations of the remaining stages', 'Card']
+        ],
+        story: [['Problem', 'Clients regularly contacted managers to find out where their vehicle was. Order status information was kept in deal records and correspondence.'], ['Solution', 'A page per tracking number that brings together vehicle details, dated order statuses, estimated timing of the next stages, a car carrier map and client instructions.'], ['Impact', 'Repeat order status requests decreased by 65%, and manager time per order went down from 40 to 15 minutes a week.']],
+        back: '← All cases', next: 'Case 02: time in stage →', footer: '© 2026 Simon Popkov'
+      }
+    };
+    var t = T[lang];
+    var dur = [1, 8, 2, 1, 4, 7, 3, 4, 2, 3, 6, 2, 1, 2, 3, 2, 2, 2, 2, 1, 10, 4, 0];
+    var hints = { 5: [7, 10], 7: [14, 20], 16: [20, 7], 20: [22, 14] };
+    var ORDERS = [
+      { track: 'TR-48213', start: '2026-11-09', cur: 8, v: ['Geely Monjaro', 'Flagship', '2023', '4WD', ru ? '18 000 км' : '18,000 km', ru ? 'серый' : 'grey', 'LB37•••••••4821'] },
+      { track: 'TR-48577', start: '2026-12-05', cur: 3, v: ['Haval Jolion', 'Premium', '2024', '2WD', ru ? '9 500 км' : '9,500 km', ru ? 'белый' : 'white', 'LGWE•••••••0377'] },
+      { track: 'TR-49102', start: '2026-10-17', cur: 20, v: ['Chery Tiggo 8 Pro', 'Ultimate', '2022', '2WD', ru ? '41 000 км' : '41,000 km', ru ? 'синий' : 'blue', 'LVVD•••••••9154'] }
+    ];
+    var today = new Date('2026-12-17T00:00:00');
+    var addDays = function (s, n) { var d = new Date(s + 'T00:00:00'); d.setDate(d.getDate() + n); return d; };
+    var fmt = function (d) { var dd = ('0' + d.getDate()).slice(-2), mm = ('0' + (d.getMonth() + 1)).slice(-2); return dd + '.' + mm + '.' + d.getFullYear(); };
+    var idx = this.state.order;
+    var o = ORDERS[idx];
+    var cum = 0, dates = [];
+    for (var i = 0; i < dur.length; i++) { dates.push(addDays(o.start, cum)); cum += dur[i]; }
+    var remaining = 0;
+    for (var j = o.cur; j < dur.length - 1; j++) remaining += dur[j];
+    var eta = new Date(dates[o.cur].getTime()); eta.setDate(eta.getDate() + remaining);
+    var total = t.stages.length;
+    var pct = Math.round((o.cur + 1) / total * 100);
+    var days = Math.round((today - new Date(o.start + 'T00:00:00')) / 86400000);
+    var self = this;
+    return {
+      c: c, t: t, theme: theme, lang: lang,
+      setLang: function (l) { self.setState({ lang: l }); },
+      tabs: ['01', '02', '03', '04'].map(function (n, k) {
+        var on = k === 0; var href = ['case-tracking.html', 'case-stages.html', 'case-sales.html', 'case-kpi.html'][k];
+        var names = ru ? ['Трек-страница', 'Время на стадиях', 'Продажи и финансы', 'KPI сотрудника'] : ['Tracking page', 'Time in stage', 'Sales and finance', 'Employee KPI'];
+        return { href: href, label: n + ' · ' + names[k], bg: on ? c.text : 'transparent', fg: on ? c.bg : c.muted, border: on ? c.text : c.border };
+      }),
+      results: t.res.map(function (r) { return { value: r[0], label: r[1], surface: c.surface, border: c.border, accent: c.accent, muted: c.muted }; }),
+      meta: t.meta.map(function (m) { return { k: m[0], v: m[1], text: c.text }; }),
+      orders: ORDERS.map(function (x, k) {
+        var on = k === idx;
+        return { track: x.track, car: x.v[0], pressed: on ? 'true' : 'false', pick: function () { self.setState({ order: k }); },
+          bg: on ? c.soft : 'transparent', fg: on ? c.accent : c.text, border: on ? c.accent : c.border, sub: c.muted };
+      }),
+      cur: { status: t.stages[o.cur], progressText: (o.cur + 1) + ' / ' + total, daysText: days + t.days, eta: fmt(eta), progressPct: pct + '%', truckLeft: 'calc(' + pct + '% - 13px)' },
+      info: t.infoKeys.map(function (k, n) { return { k: k, v: o.v[n], muted: c.muted }; }),
+      route: t.route,
+      timeline: t.stages.map(function (name, n) {
+        var done = n <= o.cur, now = n === o.cur, last = n === t.stages.length - 1;
+        var h = hints[n];
+        return { name: name, date: done ? fmt(dates[n]) : '',
+          dot: done ? c.ok : c.faint, ring: now ? c.soft : 'transparent', weight: now ? '700' : '500', color: done ? c.text : c.muted,
+          up: n === 0 ? 'transparent' : (done ? c.ok : c.faint), down: last ? 'transparent' : (n + 1 <= o.cur ? c.ok : c.faint),
+          rowLine: last ? 'transparent' : c.track,
+          hasHint: !!h, hint: h ? t.usually(t.stages[h[0]], h[1]) : '', hintColor: c.muted };
+      }),
+      guides: t.guides.map(function (g) { return { title: g[0], sub: g[1], border: c.border, surface: c.surface, muted: c.muted }; }),
+      metrics: t.metrics.map(function (m) { return { name: m[0], how: m[1], where: m[2], muted: c.muted }; }),
+      story: t.story.map(function (s) { return { k: s[0], v: s[1], accent: c.accent }; })
+    };
+  }
+}
+
+window.__components.Page = PageComponent;
+
+</script>
+</body>
+</html>

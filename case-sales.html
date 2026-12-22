@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Продажи и финансы – Семён Попков</title>
+<meta name="description" content="Семён Попков (Simon Popkov) – BI-аналитик. Кейсы с интерактивными дашбордами. BI Analyst portfolio with interactive dashboard case studies.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Manrope:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;background:#F6F7F9}
+body{-webkit-font-smoothing:antialiased}
+button{font-family:inherit}
+a:focus-visible,button:focus-visible{outline:2px solid #2F5BEA;outline-offset:2px}
+@media (max-width:640px){
+  h1{font-size:34px !important}
+  h2{font-size:24px !important}
+}
+.mt{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px;line-height:1.5}
+.mt th,.mt td{text-align:left;vertical-align:top;padding:14px 16px;border-bottom:1px solid rgba(128,128,128,.22)}
+.mt thead th{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;opacity:.7}
+.mt tbody tr:last-child td,.mt tbody tr:last-child th{border-bottom:0}
+.st{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:13px;font-variant-numeric:tabular-nums}
+.st th,.st td{padding:10px 12px;border-bottom:1px solid rgba(128,128,128,.22);text-align:right}
+.st th:first-child,.st td:first-child{text-align:left}
+.st thead th{font-size:12px;font-weight:600;opacity:.75}
+.st tbody tr:last-child th,.st tbody tr:last-child td{border-bottom:0}
+</style>
+<script src="assets/app.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<noscript>Для просмотра сайта включите JavaScript. Please enable JavaScript to view this site.</noscript>
+<template id="tpl-Page">
+<div style="background: {{c.bg}}; color: {{c.text}}; font-family: Inter, system-ui, sans-serif; min-height: 100vh; width: 100%">
+<div data-import="Header" theme="{{theme}}" lang="{{lang}}" active="cases" on-lang="{{setLang}}" hint-size="100%,81px"></div>
+<div style="max-width: 1120px; margin: 0 auto; padding: 0 32px; box-sizing: border-box">
+
+<nav aria-label="{{t.casesNav}}" style="display: flex; flex-wrap: wrap; gap: 8px; padding: 28px 0 0">
+<template data-for="tabs" data-as="tab">
+<a href="{{tab.href}}" style="padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 500; text-decoration: none; background: {{tab.bg}}; color: {{tab.fg}}; border: 1px solid {{tab.border}}">{{tab.label}}</a>
+</template>
+</nav>
+
+<section style="padding: 40px 0 48px; display: flex; flex-direction: column; gap: 20px">
+<div style="font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: {{c.accent}}">{{t.kicker}}</div>
+<h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-weight: 800; font-size: 48px; line-height: 1.1; letter-spacing: -0.025em; max-width: 820px">{{t.title}}</h1>
+<p style="margin: 0; font-size: 18px; line-height: 1.55; color: {{c.muted}}; max-width: 720px">{{t.lede}}</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 12px; margin-top: 8px">
+<template data-for="results" data-as="r">
+<div style="padding: 20px 22px; border-radius: 14px; background: {{r.surface}}; border: 1px solid {{r.border}}; display: flex; flex-direction: column; gap: 6px">
+<div style="font-family: Manrope, Inter, sans-serif; font-weight: 800; font-size: 32px; letter-spacing: -0.02em; color: {{r.accent}}">{{r.value}}</div>
+<div style="font-size: 14px; line-height: 1.45; color: {{r.muted}}">{{r.label}}</div>
+</div>
+</template>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; font-size: 14px; color: {{c.muted}}">
+<template data-for="meta" data-as="m">
+<div><span style="font-weight: 600; color: {{m.text}}">{{m.k}}:</span> {{m.v}}</div>
+</template>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px">
+<h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 28px; letter-spacing: -0.015em">{{t.dashTitle}}</h2>
+<div style="font-size: 13px; color: {{c.muted}}">{{t.demoNote}}</div>
+</div>
+
+<div style="border-radius: 18px; border: 1px solid {{c.border}}; background: {{c.bg}}; padding: 22px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px">
+<div role="tablist" style="display: flex; gap: 4px; padding: 3px; border-radius: 10px; border: 1px solid {{c.border}}; background: {{c.surface}}">
+<template data-for="views" data-as="v">
+<button type="button" role="tab" aria-selected="{{v.pressed}}" onClick="{{v.pick}}" style="border: 0; cursor: pointer; font: 600 14px Inter, sans-serif; padding: 9px 16px; min-height: 40px; border-radius: 8px; background: {{v.bg}}; color: {{v.fg}}">{{v.label}}</button>
+</template>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px">
+<span style="font-size: 12px; color: {{c.muted}}; margin-right: 4px">{{t.fManager}}</span>
+<template data-for="managers" data-as="o">
+<button type="button" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="cursor: pointer; font: 500 13px Inter, sans-serif; padding: 8px 12px; min-height: 36px; border-radius: 999px; background: {{o.bg}}; color: {{o.fg}}; border: 1px solid {{o.border}}">{{o.label}}</button>
+</template>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)); gap: 10px">
+<template data-for="kpis" data-as="k">
+<div style="padding: 16px; border-radius: 12px; background: {{k.surface}}; border: 1px solid {{k.border}}"><div style="font-size: 12px; color: {{k.muted}}">{{k.label}}</div><div style="font-family: Manrope, Inter, sans-serif; font-weight: 800; font-size: 24px; margin-top: 4px">{{k.value}}</div></div>
+</template>
+</div>
+
+<template data-if="isFunnel">
+<div style="padding: 18px; border-radius: 14px; background: {{c.surface}}; border: 1px solid {{c.border}}; display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 14px; font-weight: 700">{{t.funnelTitle}}</div>
+<template data-for="funnel" data-as="f">
+<div style="display: grid; grid-template-columns: 160px minmax(0, 1fr) 150px; align-items: center; gap: 12px">
+<div style="font-size: 13px; color: {{f.muted}}">{{f.label}}</div>
+<div style="height: 28px; border-radius: 6px; background: {{f.track}}"><div style="height: 28px; border-radius: 6px; width: {{f.width}}; background: {{f.fill}}; display: flex; align-items: center; padding-left: 10px; box-sizing: border-box; font-size: 12px; font-weight: 600; color: {{f.on}}">{{f.count}}</div></div>
+<div style="font-size: 13px; font-weight: 600; text-align: right">{{f.amount}}</div>
+</div>
+</template>
+</div>
+</template>
+
+<template data-if="showChart">
+<div style="padding: 18px; border-radius: 14px; background: {{c.surface}}; border: 1px solid {{c.border}}; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px">
+<div style="font-size: 14px; font-weight: 700">{{chartTitle}}</div>
+<template data-if="isResults">
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<template data-for="metricsPick" data-as="p">
+<button type="button" onClick="{{p.pick}}" aria-pressed="{{p.pressed}}" style="cursor: pointer; font: 500 12px Inter, sans-serif; padding: 7px 11px; min-height: 34px; border-radius: 8px; background: {{p.bg}}; color: {{p.fg}}; border: 1px solid {{p.border}}">{{p.label}}</button>
+</template>
+</div>
+</template>
+</div>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; align-items: end; height: 200px">
+<template data-for="cols" data-as="col">
+<div style="display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; height: 100%">
+<div style="font-size: 12px; font-weight: 600">{{col.label}}</div>
+<div style="display: flex; align-items: flex-end; gap: 4px; width: 100%; justify-content: center; height: 160px">
+<div style="width: {{col.w}}; height: {{col.h1}}; border-radius: 5px 5px 0 0; background: {{col.c1}}"></div>
+<template data-if="col.pair"><div style="width: 40%; height: {{col.h2}}; border-radius: 5px 5px 0 0; background: {{col.c2}}"></div></template>
+</div>
+</div>
+</template>
+</div>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; font-size: 12px; text-align: center; color: {{c.muted}}">
+<template data-for="months" data-as="mo"><span>{{mo}}</span></template>
+</div>
+<div style="font-size: 12px; color: {{c.muted}}">{{t.launchNote}}</div>
+<template data-if="isInvoices">
+<div style="display: flex; gap: 18px; font-size: 12px; color: {{c.muted}}">
+<div style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: {{c.accent2}}"></span>{{t.lgIssued}}</div>
+<div style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: {{c.accent}}"></span>{{t.lgPaid}}</div>
+</div>
+</template>
+</div>
+</template>
+
+<div style="padding: 18px; border-radius: 14px; background: {{c.surface}}; border: 1px solid {{c.border}}; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 14px; font-weight: 700">{{t.tableTitle}}</div>
+<div style="overflow-x: auto">
+<table class="st" style="min-width: 620px">
+<thead><tr><th scope="col" style="width: 28%">{{t.colManager}}</th><th scope="col" style="width: 18%">{{head.a}}</th><th scope="col" style="width: 18%">{{head.b}}</th><th scope="col" style="width: 18%">{{head.c}}</th><th scope="col" style="width: 18%">{{head.d}}</th></tr></thead>
+<tbody>
+<template data-for="table" data-as="r">
+<tr><th scope="row" style="font-weight: {{r.weight}}; color: {{r.color}}">{{r.name}}</th><td style="color: {{r.color}}">{{r.a}}</td><td style="color: {{r.color}}">{{r.b}}</td><td style="color: {{r.color}}">{{r.c}}</td><td style="color: {{r.color}}">{{r.d}}</td></tr>
+</template>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+
+<section style="padding: 64px 0 0; display: flex; flex-direction: column; gap: 18px">
+<h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 28px; letter-spacing: -0.015em">{{t.metricsTitle}}</h2>
+<div style="border-radius: 16px; border: 1px solid {{c.border}}; background: {{c.surface}}; overflow-x: auto">
+<table class="mt" style="min-width: 640px">
+<thead><tr><th scope="col" style="width: 24%">{{t.colMetric}}</th><th scope="col" style="width: 52%">{{t.colHow}}</th><th scope="col" style="width: 24%">{{t.colWhere}}</th></tr></thead>
+<tbody>
+<template data-for="metrics" data-as="m">
+<tr><th scope="row" style="font-weight: 600">{{m.name}}</th><td style="color: {{m.muted}}">{{m.how}}</td><td style="color: {{m.muted}}">{{m.where}}</td></tr>
+</template>
+</tbody>
+</table>
+</div>
+</section>
+
+<section style="padding: 64px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 28px">
+<template data-for="story" data-as="s">
+<div style="display: flex; flex-direction: column; gap: 8px"><div style="font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: {{s.accent}}">{{s.k}}</div><div style="font-size: 16px; line-height: 1.6">{{s.v}}</div></div>
+</template>
+</section>
+
+<nav aria-label="{{t.casesNav}}" style="margin: 64px 0 48px; padding-top: 24px; border-top: 1px solid {{c.border}}; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px">
+<a href="case-stages.html" style="min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; font-size: 15px; color: {{c.muted}}; text-decoration: none">{{t.prev}}</a>
+<a href="case-kpi.html" style="min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; font-size: 15px; color: {{c.accent}}; text-decoration: none">{{t.next}}</a>
+</nav>
+<footer style="padding: 0 0 40px; font-size: 13px; color: {{c.muted}}">{{t.footer}}</footer>
+</div>
+</div>
+</template>
+<template id="tpl-Header">
+<div style="width: 100%; background: {{c.bg}}; color: {{c.text}}; font-family: Inter, system-ui, sans-serif; border-bottom: 1px solid {{c.border}}">
+<header style="max-width: 1120px; margin: 0 auto; padding: 20px 32px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="index.html" style="font-family: Manrope, Inter, sans-serif; font-weight: 800; font-size: 20px; letter-spacing: -0.01em; color: {{c.text}}; text-decoration: none">{{t.name}}</a>
+<nav aria-label="{{t.navLabel}}" style="display: flex; flex-wrap: wrap; align-items: center; gap: 22px; font-size: 15px">
+<a href="index.html" style="color: {{homeColor}}; font-weight: {{homeWeight}}; text-decoration: none">{{t.home}}</a>
+<a href="case-tracking.html" style="color: {{casesColor}}; font-weight: {{casesWeight}}; text-decoration: none">{{t.cases}}</a>
+<a href="dashboards.html" style="color: {{dashColor}}; font-weight: {{dashWeight}}; text-decoration: none">{{t.dash}}</a>
+<a href="contact.html" style="color: {{contactColor}}; font-weight: {{contactWeight}}; text-decoration: none">{{t.contact}}</a>
+<div style="display: flex; padding: 3px; border: 1px solid {{c.border}}; border-radius: 999px; background: {{c.surface}}">
+<button type="button" onClick="{{setRu}}" aria-pressed="{{ruPressed}}" style="border: 0; cursor: pointer; font: 600 13px Inter, sans-serif; padding: 8px 14px; min-height: 36px; border-radius: 999px; background: {{ruBg}}; color: {{ruFg}}">RU</button>
+<button type="button" onClick="{{setEn}}" aria-pressed="{{enPressed}}" style="border: 0; cursor: pointer; font: 600 13px Inter, sans-serif; padding: 8px 14px; min-height: 36px; border-radius: 999px; background: {{enBg}}; color: {{enFg}}">EN</button>
+</div>
+</nav>
+</header>
+</div>
+</template>
+<script>
+window.__pageMeta = { ru: 'Продажи и финансы – Семён Попков', en: 'Sales and finance – Simon Popkov' };
+
+class HeaderComponent extends DCLogic {
+  renderVals() {
+    var themes = {
+      graphite: { bg: '#F6F7F9', surface: '#FFFFFF', border: '#E3E6EB', text: '#14171F', muted: '#565D6B', accent: '#2F5BEA', onAccent: '#FFFFFF' },
+      sage: { bg: '#F8F6F1', surface: '#FFFFFF', border: '#E6E1D6', text: '#1F1E1B', muted: '#5C5850', accent: '#1E6B52', onAccent: '#FFFFFF' },
+      night: { bg: '#0E1116', surface: '#161A21', border: '#272D38', text: '#E9ECF1', muted: '#9AA3B2', accent: '#7EA6FF', onAccent: '#0E1116' }
+    };
+    var c = themes[this.props.theme] || themes.graphite;
+    var lang = this.props.lang || 'ru';
+    var ru = lang === 'ru';
+    var t = ru
+      ? { name: 'Семён Попков', home: 'Главная', cases: 'Кейсы', dash: 'Дашборды', contact: 'Контакты', navLabel: 'Разделы сайта' }
+      : { name: 'Simon Popkov', home: 'Home', cases: 'Cases', dash: 'Dashboards', contact: 'Contact', navLabel: 'Site sections' };
+    var active = this.props.active || 'home';
+    var self = this;
+    var pick = function (l) { if (self.props.onLang) self.props.onLang(l); };
+    var seg = function (on) { return { bg: on ? c.accent : 'transparent', fg: on ? c.onAccent : c.muted }; };
+    var out = { c: c, t: t,
+      setRu: function () { pick('ru'); }, setEn: function () { pick('en'); },
+      ruBg: seg(ru).bg, ruFg: seg(ru).fg, enBg: seg(!ru).bg, enFg: seg(!ru).fg,
+      ruPressed: ru ? 'true' : 'false', enPressed: ru ? 'false' : 'true' };
+    ['home', 'cases', 'dash', 'contact'].forEach(function (k) {
+      out[k + 'Color'] = k === active ? c.text : c.muted;
+      out[k + 'Weight'] = k === active ? '600' : '400';
+    });
+    return out;
+  }
+}
+
+window.__components.Header = HeaderComponent;
+
+
+class PageComponent extends DCLogic {
+  constructor(props) { super(props); this.state = { lang: null, view: 1, manager: -1, metric: 0 }; }
+  renderVals() {
+    var themes = {
+      graphite: { bg: '#F6F7F9', surface: '#FFFFFF', border: '#E3E6EB', text: '#14171F', muted: '#565D6B', accent: '#2F5BEA', accent2: '#A9BDF7', onAccent: '#FFFFFF', soft: '#E8EEFD', track: '#E9ECF1' },
+      sage: { bg: '#F8F6F1', surface: '#FFFFFF', border: '#E6E1D6', text: '#1F1E1B', muted: '#5C5850', accent: '#1E6B52', accent2: '#9CC7B5', onAccent: '#FFFFFF', soft: '#E3EFE9', track: '#ECE8DF' },
+      night: { bg: '#0E1116', surface: '#161A21', border: '#272D38', text: '#E9ECF1', muted: '#9AA3B2', accent: '#7EA6FF', accent2: '#34446A', onAccent: '#0E1116', soft: '#1C2740', track: '#232934' }
+    };
+    var theme = this.props.theme || 'graphite';
+    var c = themes[theme] || themes.graphite;
+    var lang = this.state.lang || this.props.lang || 'ru';
+    var ru = lang === 'ru';
+    var T = {
+      ru: {
+        casesNav: 'Кейсы', kicker: 'Кейс 03 · Продажи', title: 'Продажи и финансы в одном наборе дашбордов',
+        lede: 'Руководитель отдела продаж видит воронку, результаты менеджеров и статус оплаты счетов в одном интерфейсе и может перейти от общих показателей к данным конкретного менеджера.',
+        res: [['≈6 ч', 'в неделю руководитель больше не тратит на ручное сведение выгрузок в Excel'], ['+15%', 'доля оплаченных счетов за первый квартал'], ['−4 дня', 'средний цикл сделки']], launchNote: 'Дашборд запущен в октябре',
+        meta: [['Источники данных', 'сделки CRM, счета, контрагенты']],
+        dashTitle: 'Дашборд', demoNote: 'Интерактивная копия на демо-данных',
+        views: ['Воронка', 'Результаты', 'Счета'], fManager: 'Менеджер', all: 'Все',
+        managers: ['Анна К.', 'Дмитрий П.', 'Ольга В.', 'Сергей Т.'],
+        months: ['Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'],
+        funnelTitle: 'Сделки в работе по стадиям', stages: ['Новая заявка', 'Квалификация', 'КП отправлено', 'Согласование', 'Счёт выставлен'],
+        kOpen: 'Сделок в работе', kPipe: 'Сумма в работе', kAvgOpen: 'Средняя сделка в работе', kLast: 'Ожидаемо к закрытию',
+        kRevenue: 'Сумма сделок', kAvg: 'Средний чек', kDeals: 'Число сделок', kNew: 'Сделок новых клиентов', kConv: 'Конверсия', kCycle: 'Цикл сделки, дн.',
+        kIssued: 'Счетов выставлено', kToPay: 'Сумма к оплате', kPaid: 'Счетов оплачено', kPaidShare: 'Доля оплаченных', pcs: ' шт.',
+        pick: ['Сумма', 'Средний чек', 'Сделки', 'Конверсия', 'Цикл, дн.'], chartRes: 'Динамика по месяцам: ', chartInv: 'Счета по месяцам: выставлено и оплачено, шт. Над столбцами – доля оплаченных',
+        lgIssued: 'Выставлено', lgPaid: 'Оплачено',
+        tableTitle: 'По менеджерам', colManager: 'Менеджер', total: 'Итого',
+        hFunnel: ['Сделок', 'Сумма', 'Средняя', 'На стадии «Счёт»'], hRes: ['Сделок', 'Сумма', 'Средний чек', 'Конверсия'], hInv: ['Выставлено, шт.', 'Оплачено, шт.', 'К оплате', 'Доля оплаченных'],
+        metricsTitle: 'Метрики и как они считаются', colMetric: 'Метрика', colHow: 'Как считается', colWhere: 'Где на дашборде',
+        metrics: [
+          ['Сумма в работе', 'Сумма сделок в рабочих стадиях воронки, то есть ещё не успешных и не проигранных', 'Вкладка «Воронка»'],
+          ['Сумма сделок', 'Сумма успешно закрытых сделок за период по дате закрытия', 'Вкладка «Результаты»'],
+          ['Число сделок', 'Количество успешно закрытых сделок', 'Карточка, график'],
+          ['Средний чек', 'Сумма сделок ÷ число сделок', 'Карточка, график, таблица'],
+          ['Сделок новых клиентов', 'Сделки с контрагентами без закрытых сделок раньше', 'Карточка'],
+          ['Конверсия', 'Успешные сделки ÷ все закрытые сделки (успешные и проигранные)', 'Карточка, график, таблица'],
+          ['Сумма к оплате', 'Сумма выставленных, но не оплаченных счетов', 'Вкладка «Счета»'],
+          ['Доля оплаченных', 'Число оплаченных счетов ÷ число выставленных за период, например 10 из 20 = 50%', 'Вкладка «Счета»'],
+          ['Цикл сделки', 'Среднее число дней от создания сделки до успешного закрытия', 'Вкладка «Результаты»']
+        ],
+        story: [['Задача', 'Данные о воронке, выручке и счетах находились в разных отчётах и выгрузках, и руководитель сводил их вручную.'], ['Решение', 'Набор связанных дашбордов с общими фильтрами: воронка продаж, результаты по менеджерам и контроль оплаты счетов.'], ['Результат', 'Руководитель отказался от ручного сведения выгрузок в Excel и экономит около 6 часов в неделю. На еженедельных совещаниях обсуждение сместилось от сверки цифр к принятию решений: снижение конверсии у отдельных менеджеров выявляется быстрее, оплата счетов контролируется до конца месяца. За первый квартал доля оплаченных счетов выросла на 15%, средний цикл сделки сократился на 4 дня.']],
+        prev: '← Кейс 02: время на стадиях', next: 'Кейс 04: KPI сотрудника →', footer: '© 2026 Семён Попков'
+      },
+      en: {
+        casesNav: 'Cases', kicker: 'Case 03 · Sales', title: 'Sales and finance in one set of dashboards',
+        lede: 'The head of sales sees the pipeline, manager results and invoice payment status in one view and can move from overall figures to the data of a specific manager.',
+        res: [['≈6 h', 'a week the head of sales no longer spends merging Excel exports'], ['+15%', 'paid invoice share in the first quarter'], ['−4 days', 'average deal cycle']], launchNote: 'Dashboard launched in October',
+        meta: [['Data sources', 'CRM deals, invoices, companies']],
+        dashTitle: 'Dashboard', demoNote: 'Interactive copy on demo data',
+        views: ['Pipeline', 'Results', 'Invoices'], fManager: 'Manager', all: 'All',
+        managers: ['Anna K.', 'Dmitry P.', 'Olga V.', 'Sergey T.'],
+        months: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+        funnelTitle: 'Open deals by stage', stages: ['New request', 'Qualification', 'Proposal sent', 'Negotiation', 'Invoice issued'],
+        kOpen: 'Open deals', kPipe: 'Pipeline value', kAvgOpen: 'Average open deal', kLast: 'Expected to close',
+        kRevenue: 'Deal value', kAvg: 'Average deal', kDeals: 'Deals won', kNew: 'New-client deals', kConv: 'Win rate', kCycle: 'Deal cycle, days',
+        kIssued: 'Invoices issued', kToPay: 'Outstanding', kPaid: 'Invoices paid', kPaidShare: 'Paid share', pcs: '',
+        pick: ['Value', 'Average deal', 'Deals', 'Win rate', 'Cycle, days'], chartRes: 'By month: ', chartInv: 'Invoices by month: issued and paid, count. Paid share above the bars',
+        lgIssued: 'Issued', lgPaid: 'Paid',
+        tableTitle: 'By manager', colManager: 'Manager', total: 'Total',
+        hFunnel: ['Deals', 'Value', 'Average', 'At invoice stage'], hRes: ['Deals', 'Value', 'Average deal', 'Win rate'], hInv: ['Issued', 'Paid', 'Outstanding', 'Paid share'],
+        metricsTitle: 'Metrics and how they are calculated', colMetric: 'Metric', colHow: 'Calculation', colWhere: 'Where on the dashboard',
+        metrics: [
+          ['Pipeline value', 'Value of deals in working stages, neither won nor lost yet', 'Pipeline tab'],
+          ['Deal value', 'Value of deals won in the period, by close date', 'Results tab'],
+          ['Deals won', 'Number of deals won', 'Card, chart'],
+          ['Average deal', 'Deal value ÷ deals won', 'Card, chart, table'],
+          ['New-client deals', 'Deals with companies that had no earlier won deals', 'Card'],
+          ['Win rate', 'Deals won ÷ all closed deals (won and lost)', 'Card, chart, table'],
+          ['Outstanding', 'Value of issued but unpaid invoices', 'Invoices tab'],
+          ['Paid share', 'Number of paid invoices ÷ number issued in the period, e.g. 10 of 20 = 50%', 'Invoices tab'],
+          ['Deal cycle', 'Average days from deal creation to winning it', 'Results tab']
+        ],
+        story: [['Problem', 'Pipeline, revenue and invoice data were spread across separate reports and exports, and the head of sales consolidated them manually.'], ['Solution', 'A set of linked dashboards with shared filters: sales pipeline, results by manager and invoice payment control.'], ['Impact', 'The head of sales no longer consolidates Excel exports manually and saves about 6 hours a week. Weekly meetings shifted from reconciling figures to making decisions: conversion drops for individual managers are identified sooner, and invoice payments are followed up before month-end. In the first quarter the share of paid invoices grew by 15% and the average deal cycle shortened by 4 days.']],
+        prev: '← Case 02: time in stage', next: 'Case 04: employee KPI →', footer: '© 2026 Simon Popkov'
+      }
+    };
+    var t = T[lang];
+    var f = [1.2, 1.0, 0.8, 0.6], baseDeals = [8, 10, 9, 12, 11, 14], check = [310, 260, 280, 240], conv0 = [0.32, 0.27, 0.24, 0.21];
+    var M = [0, 1, 2, 3].map(function (m) {
+      var months = baseDeals.map(function (b, mo) {
+        var deals = Math.max(1, Math.round(b * f[m] + ((m + mo) % 3) - 1));
+        var avg = check[m] * (1 + 0.03 * mo);
+        var after = mo >= 3;
+        var conv = conv0[m] + (after ? 0.02 * (mo - 2) : 0.003 * ((m + mo) % 3));
+        var rev = deals * avg;
+        var cyc = [24, 22, 25, 23][m] + (after ? -4 * (mo - 2) / 3 : (m + mo) % 2);
+        var issuedN = Math.round(deals * 1.15);
+        var share = after ? 0.68 + 0.05 * (mo - 2) : 0.66 + 0.02 * ((m + mo) % 3);
+        var paidN = Math.round(issuedN * share);
+        return { deals: deals, rev: rev, closed: Math.round(deals / conv), newc: Math.round(deals * 0.35), issued: issuedN, paid: paidN, owed: (issuedN - paidN) * avg, cyc: cyc * deals };
+      });
+      var open = [24, 18, 12, 8, 6].map(function (n) { return Math.round(n * f[m]); });
+      return { months: months, open: open, check: check[m] };
+    });
+    var sel = this.state.manager;
+    var scope = sel < 0 ? [0, 1, 2, 3] : [sel];
+    var sum = function (arr) { return arr.reduce(function (a, b) { return a + b; }, 0); };
+    var money = function (k) {
+      if (k >= 1000) { var s = (Math.round(k / 100) / 10).toFixed(1); return ru ? s.replace('.', ',') + ' млн ₽' : s + 'M RUB'; }
+      return ru ? Math.round(k) + ' тыс. ₽' : Math.round(k) + 'k RUB';
+    };
+    var pct = function (x) { var s = (Math.round(x * 1000) / 10).toFixed(1); return (ru ? s.replace('.', ',') : s) + '%'; };
+    var agg = function (ids) {
+      var mm = [0, 1, 2, 3, 4, 5].map(function (mo) {
+        var o = { deals: 0, rev: 0, closed: 0, newc: 0, issued: 0, paid: 0, owed: 0, cyc: 0 };
+        ids.forEach(function (m) { var x = M[m].months[mo]; for (var k in o) o[k] += x[k]; });
+        return o;
+      });
+      var tot = { deals: 0, rev: 0, closed: 0, newc: 0, issued: 0, paid: 0, owed: 0, cyc: 0 };
+      mm.forEach(function (x) { for (var k in tot) tot[k] += x[k]; });
+      var open = [0, 1, 2, 3, 4].map(function (s) { return sum(ids.map(function (m) { return M[m].open[s]; })); });
+      var openAmt = [0, 1, 2, 3, 4].map(function (s) { return sum(ids.map(function (m) { return M[m].open[s] * M[m].check; })); });
+      return { mm: mm, tot: tot, open: open, openAmt: openAmt };
+    };
+    var A = agg(scope);
+    var view = this.state.view, metric = this.state.metric;
+    var self = this;
+    var kpis, cols, chartTitle = '', head, table;
+    var vals;
+    if (view === 0) {
+      var oc = sum(A.open), oa = sum(A.openAmt);
+      kpis = [[t.kOpen, String(oc)], [t.kPipe, money(oa)], [t.kAvgOpen, money(oa / oc)], [t.kLast, money(A.openAmt[3] + A.openAmt[4])]];
+      head = t.hFunnel;
+      table = scope.map(function (m) { var a = agg([m]); var n = sum(a.open), s = sum(a.openAmt); return [t.managers[m], String(n), money(s), money(s / n), String(a.open[4])]; });
+    } else if (view === 1) {
+      var tt = A.tot;
+      var days1 = function (v) { var s2 = (Math.round(v * 10) / 10).toFixed(1); return ru ? s2.replace('.', ',') : s2; };
+      kpis = [[t.kRevenue, money(tt.rev)], [t.kAvg, money(tt.rev / tt.deals)], [t.kDeals, String(tt.deals)], [t.kConv, pct(tt.deals / tt.closed)], [t.kCycle, days1(A.mm[5].cyc / A.mm[5].deals)]];
+      vals = A.mm.map(function (x) { return [x.rev, x.rev / x.deals, x.deals, x.deals / x.closed, x.cyc / x.deals][metric]; });
+      var fmtv = [money, money, String, pct, days1][metric];
+      var mx = Math.max.apply(null, vals);
+      cols = vals.map(function (v) { return { label: fmtv(v), h1: (v / mx * 100) + '%', w: '60%', c1: c.accent, pair: false, h2: '0', c2: c.accent }; });
+      chartTitle = t.chartRes + t.pick[metric];
+      head = t.hRes;
+      table = scope.map(function (m) { var x = agg([m]).tot; return [t.managers[m], String(x.deals), money(x.rev), money(x.rev / x.deals), pct(x.deals / x.closed)]; });
+    } else {
+      var ti = A.tot;
+      kpis = [[t.kIssued, ti.issued + t.pcs], [t.kPaid, ti.paid + t.pcs], [t.kToPay, money(ti.owed)], [t.kPaidShare, pct(ti.paid / ti.issued)]];
+      var mx2 = Math.max.apply(null, A.mm.map(function (x) { return x.issued; }));
+      cols = A.mm.map(function (x) { return { label: pct(x.paid / x.issued), h1: (x.issued / mx2 * 100) + '%', h2: (x.paid / mx2 * 100) + '%', w: '40%', c1: c.accent2, c2: c.accent, pair: true }; });
+      chartTitle = t.chartInv;
+      head = t.hInv;
+      table = scope.map(function (m) { var x = agg([m]).tot; return [t.managers[m], String(x.issued), String(x.paid), money(x.owed), pct(x.paid / x.issued)]; });
+    }
+    var seg = function (on) { return { bg: on ? c.accent : 'transparent', fg: on ? c.onAccent : c.muted }; };
+    var mgrOpts = [{ i: -1, label: t.all }].concat(t.managers.map(function (n, i) { return { i: i, label: n }; }));
+    return {
+      c: c, t: t, theme: theme, lang: lang,
+      setLang: function (l) { self.setState({ lang: l }); },
+      isFunnel: view === 0, isResults: view === 1, isInvoices: view === 2, showChart: view !== 0,
+      chartTitle: chartTitle, months: t.months, cols: cols || [],
+      head: { a: head[0], b: head[1], c: head[2], d: head[3] },
+      table: table.map(function (r) { return { name: r[0], a: r[1], b: r[2], c: r[3], d: r[4], weight: '500', color: c.text }; }),
+      tabs: ['01', '02', '03', '04'].map(function (n, k) {
+        var on = k === 2; var href = ['case-tracking.html', 'case-stages.html', 'case-sales.html', 'case-kpi.html'][k];
+        var names = ru ? ['Трек-страница', 'Время на стадиях', 'Продажи и финансы', 'KPI сотрудника'] : ['Tracking page', 'Time in stage', 'Sales and finance', 'Employee KPI'];
+        return { href: href, label: n + ' · ' + names[k], bg: on ? c.text : 'transparent', fg: on ? c.bg : c.muted, border: on ? c.text : c.border };
+      }),
+      meta: t.meta.map(function (m) { return { k: m[0], v: m[1], text: c.text }; }),
+      results: t.res.map(function (r) { return { value: r[0], label: r[1], surface: c.surface, border: c.border, accent: c.accent, muted: c.muted }; }),
+      views: t.views.map(function (v, i) { var s = seg(i === view); return { label: v, bg: s.bg, fg: s.fg, pressed: i === view ? 'true' : 'false', pick: function () { self.setState({ view: i }); } }; }),
+      managers: mgrOpts.map(function (o) { var on = o.i === sel; return { label: o.label, pressed: on ? 'true' : 'false', pick: function () { self.setState({ manager: o.i }); }, bg: on ? c.soft : 'transparent', fg: on ? c.accent : c.text, border: on ? c.accent : c.border }; }),
+      metricsPick: t.pick.map(function (p, i) { var on = i === metric; return { label: p, pressed: on ? 'true' : 'false', pick: function () { self.setState({ metric: i }); }, bg: on ? c.soft : 'transparent', fg: on ? c.accent : c.muted, border: on ? c.accent : c.border }; }),
+      kpis: kpis.map(function (k) { return { label: k[0], value: k[1], surface: c.surface, border: c.border, muted: c.muted }; }),
+      funnel: A.open.map(function (n, s) { var mx = Math.max.apply(null, A.open); return { label: t.stages[s], count: String(n), amount: money(A.openAmt[s]), width: Math.max(n / mx * 100, 8) + '%', fill: c.accent, on: c.onAccent, track: c.track, muted: c.muted }; }),
+      metrics: t.metrics.map(function (m) { return { name: m[0], how: m[1], where: m[2], muted: c.muted }; }),
+      story: t.story.map(function (s) { return { k: s[0], v: s[1], accent: c.accent }; })
+    };
+  }
+}
+
+window.__components.Page = PageComponent;
+
+</script>
+</body>
+</html>

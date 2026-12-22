@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Контакты – Семён Попков</title>
+<meta name="description" content="Семён Попков (Simon Popkov) – BI-аналитик. Кейсы с интерактивными дашбордами. BI Analyst portfolio with interactive dashboard case studies.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Manrope:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;background:#F6F7F9}
+body{-webkit-font-smoothing:antialiased}
+button{font-family:inherit}
+a:focus-visible,button:focus-visible{outline:2px solid #2F5BEA;outline-offset:2px}
+@media (max-width:640px){
+  h1{font-size:34px !important}
+  h2{font-size:24px !important}
+}
+
+</style>
+<script src="assets/app.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<noscript>Для просмотра сайта включите JavaScript. Please enable JavaScript to view this site.</noscript>
+<template id="tpl-Page">
+<div style="background: {{c.bg}}; color: {{c.text}}; font-family: Inter, system-ui, sans-serif; min-height: 100vh; width: 100%">
+<div data-import="Header" theme="{{theme}}" lang="{{lang}}" active="contact" on-lang="{{setLang}}" hint-size="100%,81px"></div>
+<div style="max-width: 1120px; margin: 0 auto; padding: 0 32px; box-sizing: border-box">
+<section style="padding: 72px 0 40px; display: flex; flex-direction: column; gap: 18px; max-width: 760px">
+<h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-weight: 800; font-size: 52px; line-height: 1.08; letter-spacing: -0.025em">{{t.title}}</h1>
+<p style="margin: 0; font-size: 19px; line-height: 1.55; color: {{c.muted}}">{{t.lede}}</p>
+</section>
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 14px">
+<template data-for="contacts" data-as="k">
+<a href="{{k.href}}" style="display: flex; flex-direction: column; gap: 6px; padding: 22px; border-radius: 16px; background: {{k.surface}}; border: 1px solid {{k.border}}; color: {{k.text}}; text-decoration: none">
+<span style="font-size: 13px; color: {{k.muted}}">{{k.label}}</span>
+<span style="font-size: 18px; font-weight: 600; overflow-wrap: anywhere">{{k.value}}</span>
+</a>
+</template>
+</section>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; padding: 40px 0 0; font-size: 14px; color: {{c.muted}}">
+<template data-for="facts" data-as="f"><span>{{f}}</span></template>
+</div>
+<footer style="margin-top: 64px; padding: 24px 0 40px; border-top: 1px solid {{c.border}}; font-size: 13px; color: {{c.muted}}">{{t.footer}}</footer>
+</div>
+</div>
+</template>
+<template id="tpl-Header">
+<div style="width: 100%; background: {{c.bg}}; color: {{c.text}}; font-family: Inter, system-ui, sans-serif; border-bottom: 1px solid {{c.border}}">
+<header style="max-width: 1120px; margin: 0 auto; padding: 20px 32px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="index.html" style="font-family: Manrope, Inter, sans-serif; font-weight: 800; font-size: 20px; letter-spacing: -0.01em; color: {{c.text}}; text-decoration: none">{{t.name}}</a>
+<nav aria-label="{{t.navLabel}}" style="display: flex; flex-wrap: wrap; align-items: center; gap: 22px; font-size: 15px">
+<a href="index.html" style="color: {{homeColor}}; font-weight: {{homeWeight}}; text-decoration: none">{{t.home}}</a>
+<a href="case-tracking.html" style="color: {{casesColor}}; font-weight: {{casesWeight}}; text-decoration: none">{{t.cases}}</a>
+<a href="dashboards.html" style="color: {{dashColor}}; font-weight: {{dashWeight}}; text-decoration: none">{{t.dash}}</a>
+<a href="contact.html" style="color: {{contactColor}}; font-weight: {{contactWeight}}; text-decoration: none">{{t.contact}}</a>
+<div style="display: flex; padding: 3px; border: 1px solid {{c.border}}; border-radius: 999px; background: {{c.surface}}">
+<button type="button" onClick="{{setRu}}" aria-pressed="{{ruPressed}}" style="border: 0; cursor: pointer; font: 600 13px Inter, sans-serif; padding: 8px 14px; min-height: 36px; border-radius: 999px; background: {{ruBg}}; color: {{ruFg}}">RU</button>
+<button type="button" onClick="{{setEn}}" aria-pressed="{{enPressed}}" style="border: 0; cursor: pointer; font: 600 13px Inter, sans-serif; padding: 8px 14px; min-height: 36px; border-radius: 999px; background: {{enBg}}; color: {{enFg}}">EN</button>
+</div>
+</nav>
+</header>
+</div>
+</template>
+<script>
+window.__pageMeta = { ru: 'Контакты – Семён Попков', en: 'Contact – Simon Popkov' };
+
+class HeaderComponent extends DCLogic {
+  renderVals() {
+    var themes = {
+      graphite: { bg: '#F6F7F9', surface: '#FFFFFF', border: '#E3E6EB', text: '#14171F', muted: '#565D6B', accent: '#2F5BEA', onAccent: '#FFFFFF' },
+      sage: { bg: '#F8F6F1', surface: '#FFFFFF', border: '#E6E1D6', text: '#1F1E1B', muted: '#5C5850', accent: '#1E6B52', onAccent: '#FFFFFF' },
+      night: { bg: '#0E1116', surface: '#161A21', border: '#272D38', text: '#E9ECF1', muted: '#9AA3B2', accent: '#7EA6FF', onAccent: '#0E1116' }
+    };
+    var c = themes[this.props.theme] || themes.graphite;
+    var lang = this.props.lang || 'ru';
+    var ru = lang === 'ru';
+    var t = ru
+      ? { name: 'Семён Попков', home: 'Главная', cases: 'Кейсы', dash: 'Дашборды', contact: 'Контакты', navLabel: 'Разделы сайта' }
+      : { name: 'Simon Popkov', home: 'Home', cases: 'Cases', dash: 'Dashboards', contact: 'Contact', navLabel: 'Site sections' };
+    var active = this.props.active || 'home';
+    var self = this;
+    var pick = function (l) { if (self.props.onLang) self.props.onLang(l); };
+    var seg = function (on) { return { bg: on ? c.accent : 'transparent', fg: on ? c.onAccent : c.muted }; };
+    var out = { c: c, t: t,
+      setRu: function () { pick('ru'); }, setEn: function () { pick('en'); },
+      ruBg: seg(ru).bg, ruFg: seg(ru).fg, enBg: seg(!ru).bg, enFg: seg(!ru).fg,
+      ruPressed: ru ? 'true' : 'false', enPressed: ru ? 'false' : 'true' };
+    ['home', 'cases', 'dash', 'contact'].forEach(function (k) {
+      out[k + 'Color'] = k === active ? c.text : c.muted;
+      out[k + 'Weight'] = k === active ? '600' : '400';
+    });
+    return out;
+  }
+}
+
+window.__components.Header = HeaderComponent;
+
+
+class PageComponent extends DCLogic {
+  constructor(props) { super(props); this.state = { lang: null }; }
+  renderVals() {
+    // ============ КОНТАКТЫ: заполните здесь ============
+    // Пустая строка = на сайте покажется заглушка в квадратных скобках.
+    var CONTACTS = {
+      email: 'morte.mir@yandex.ru',      // почта, например: simon.popkov@gmail.com
+      linkedin: 'https://www.linkedin.com/in/mortemir/',   // полная ссылка на профиль, например: https://www.linkedin.com/in/simon-popkov
+      telegram: 'SimonGlasgow',   // ник без @, например: simon_popkov
+      resume: ''      // полная ссылка на PDF резюме, например: https://drive.google.com/...
+    };
+    // ===================================================
+
+    var themes = {
+      graphite: { bg: '#F6F7F9', surface: '#FFFFFF', border: '#E3E6EB', text: '#14171F', muted: '#565D6B' },
+      sage: { bg: '#F8F6F1', surface: '#FFFFFF', border: '#E6E1D6', text: '#1F1E1B', muted: '#5C5850' },
+      night: { bg: '#0E1116', surface: '#161A21', border: '#272D38', text: '#E9ECF1', muted: '#9AA3B2' }
+    };
+    var theme = this.props.theme || 'graphite';
+    var c = themes[theme] || themes.graphite;
+    var lang = this.state.lang || this.props.lang || 'ru';
+    var ru = lang === 'ru';
+    var T = {
+      ru: { title: 'Контакты', lede: 'Рассматриваю предложения о работе на позиции BI-аналитика или аналитика данных в удалённом формате. Отвечаю в течение одного рабочего дня.',
+        labels: ['Почта', 'LinkedIn', 'Telegram', 'Резюме'], open: 'Открыть PDF',
+        facts: ['Нови-Сад, Сербия', 'Удалённо, часовой пояс UTC+1', 'Английский C1'], footer: '© 2026 Семён Попков' },
+      en: { title: 'Contact', lede: 'I am open to remote BI Analyst and Data Analyst positions. I respond within one business day.',
+        labels: ['Email', 'LinkedIn', 'Telegram', 'Resume'], open: 'Open PDF',
+        facts: ['Novi Sad, Serbia', 'Remote, UTC+1', 'English C1'], footer: '© 2026 Simon Popkov' }
+    };
+    var t = T[lang];
+    var C = CONTACTS;
+    var here = 'contact.html';
+    var items = [
+      { label: t.labels[0], value: C.email || '[email]', href: C.email ? 'mailto:' + C.email : here },
+      { label: t.labels[1], value: C.linkedin ? C.linkedin.replace(/^https?:\/\/(www\.)?/, '') : '[LinkedIn]', href: C.linkedin || here },
+      { label: t.labels[2], value: C.telegram ? '@' + C.telegram : '[@username]', href: C.telegram ? 'https://t.me/' + C.telegram : here },
+      { label: t.labels[3], value: t.open, href: C.resume, hide: !C.resume }
+    ].filter(function (k) { return !k.hide; });
+    var self = this;
+    return {
+      c: c, t: t, theme: theme, lang: lang, facts: t.facts,
+      setLang: function (l) { self.setState({ lang: l }); },
+      contacts: items.map(function (k) { return { label: k.label, value: k.value, href: k.href, surface: c.surface, border: c.border, text: c.text, muted: c.muted }; })
+    };
+  }
+}
+
+window.__components.Page = PageComponent;
+
+</script>
+</body>
+</html>
